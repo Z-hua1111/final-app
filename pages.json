@@ -1,0 +1,94 @@
+{
+	"pages": [
+		{
+			"path": "pages/splash/splash",
+			"style": {
+				"navigationStyle": "custom",
+				"app-plus": { "titleView": false }
+			}
+		},
+		{
+			"path": "pages/guide/guide",
+			"style": {
+				"navigationStyle": "custom",
+				"app-plus": { "titleView": false }
+			}
+		},
+		{
+			"path": "pages/login/login",
+			"style": {
+				"navigationStyle": "custom",
+				"app-plus": { "titleView": false }
+			}
+		},
+		{
+			"path": "pages/home/home",
+			"style": {
+				"navigationStyle": "custom",
+				"app-plus": { "titleView": false },
+				"enablePullDownRefresh": false
+			}
+		},
+		{
+			"path": "pages/map/map",
+			"style": {
+				"navigationStyle": "custom",
+				"app-plus": { "titleView": false }
+			}
+		},
+		{
+			"path": "pages/adopt/adopt",
+			"style": {
+				"navigationStyle": "custom",
+				"app-plus": { "titleView": false }
+			}
+		},
+		{
+			"path": "pages/mine/mine",
+			"style": {
+				"navigationStyle": "custom",
+				"app-plus": { "titleView": false }
+			}
+		},
+		{ "path": "pages/report/report", "style": { "navigationBarTitleText": "上报表单" } },
+		{ "path": "pages/animal/animal", "style": { "navigationBarTitleText": "动物数字档案" } },
+		{ "path": "pages/archives/archives", "style": { "navigationBarTitleText": "动物档案" } },
+		{ "path": "pages/quiz/quiz", "style": { "navigationBarTitleText": "领养预审" } },
+		{ "path": "pages/applyResult/applyResult", "style": { "navigationBarTitleText": "申请结果" } },
+		{ "path": "pages/agreement/agreement", "style": { "navigationBarTitleText": "领养公约确认" } },
+		{ "path": "pages/visit/visit", "style": { "navigationBarTitleText": "回访打卡" } },
+		{ "path": "pages/supply/supply", "style": { "navigationBarTitleText": "物资互助" } },
+		{ "path": "pages/supplyForm/supplyForm", "style": { "navigationBarTitleText": "发布物资" } },
+		{ "path": "pages/supplyDetail/supplyDetail", "style": { "navigationBarTitleText": "物资详情" } },
+		{ "path": "pages/educate/educate", "style": { "navigationBarTitleText": "科普中心" } },
+		{ "path": "pages/scene/scene", "style": { "navigationBarTitleText": "领养问答" } },
+		{ "path": "pages/article/article", "style": { "navigationBarTitleText": "科普文章" } },
+		{ "path": "pages/course/course", "style": { "navigationBarTitleText": "科普播放" } },
+		{ "path": "pages/cert/cert", "style": { "navigationBarTitleText": "身份认证" } },
+		{ "path": "pages/certForm/certForm", "style": { "navigationBarTitleText": "认证申请" } },
+		{ "path": "pages/org/org", "style": { "navigationBarTitleText": "机构工作台" } },
+		{ "path": "pages/messages/messages", "style": { "navigationBarTitleText": "消息中心" } },
+		{ "path": "pages/listPage/listPage", "style": { "navigationBarTitleText": "列表" } }
+	],
+	"globalStyle": {
+		"navigationBarTextStyle": "black",
+		"navigationBarTitleText": "星栖",
+		"navigationBarBackgroundColor": "#FFC531",
+		"backgroundColor": "#FAF8F3",
+		"backgroundTextStyle": "light"
+	},
+	"tabBar": {
+		"custom": true,
+		"color": "#958B79",
+		"selectedColor": "#FFB300",
+		"backgroundColor": "#FFFFFF",
+		"borderStyle": "white",
+		"list": [
+			{ "pagePath": "pages/home/home", "text": "首页" },
+			{ "pagePath": "pages/map/map", "text": "地图" },
+			{ "pagePath": "pages/adopt/adopt", "text": "领养" },
+			{ "pagePath": "pages/mine/mine", "text": "我的" }
+		]
+	},
+	"uniIdRouter": {}
+}
