@@ -3,6 +3,8 @@
  * 数据来自界面 demo3.0，先用本地模拟数据跑通界面，后续替换为接口请求。
  */
 
+import { fetchAnimals, fetchPoints, fetchArticles, fetchCourses, fetchMyFavorites } from '@/utils/api.js'
+
 /* ============ 动物档案 ============ */
 export const animals = [
 	{ id: 'a1', name: '小橘', emoji: '🐱', bg: 'linear-gradient(135deg,#FFE0A3,#FFC966)', type: '猫', age: '3个月', gender: '公', fur: '橘白', temper: '亲人活泼', status: '待领养', loc: '滨江区 · 文一路社区', finder: '志愿者 阿琳', found: '2026-11-12', org: '星栖社区救助站', desc: '车棚下发现，右后腿轻微擦伤，已就医处理，由志愿者临时寄养，性格亲人适合家庭领养。',
@@ -128,8 +130,10 @@ export const state = {
 	guideSeen: false,
 	role: 'guest', // guest / volunteer / org / admin
 	auth: 'none',
+	user: null,     // 登录用户 { id, phone, nickname, avatar, role }
+	token: '',      // 登录令牌
 	city: '杭州市滨江区',
-	fav: ['a1'],
+	fav: [],
 	noticeIdx: 0,
 	mapFilters: [],
 	selectedPoint: 'p1',
@@ -157,4 +161,122 @@ export function toast(msg) {
 	// #ifdef APP-PLUS || H5
 	uni.showToast({ title: msg, icon: 'none' })
 	// #endif
+}
+
+/* ============ 后端同步 ============ */
+/**
+ * 数据来源标记：true 表示这一组数据已经来自后端 MySQL，false 表示还在用本地演示数据
+ * 页面上可以据此显示"演示数据"角标
+ */
+export const online = {
+	animal: false,
+	point: false,
+	article: false,
+	course: false
+}
+
+/**
+ * 从后端拉取全部数据，成功后原地替换数组内容
+ * 原地替换（splice）是为了让已经 import 了这个数组的页面也能拿到新数据
+ * 任何一步失败都不会抛出去，界面继续用本地演示数据
+ */
+export async function syncStore() {
+	try {
+		const [animalList, pointList, articleList, courseList] = await Promise.all([
+			fetchAnimals(),
+			fetchPoints(),
+			fetchArticles(),
+			fetchCourses()
+		])
+		if (animalList && animalList.length) {
+			animals.splice(0, animals.length, ...animalList)
+			online.animal = true
+		}
+		if (pointList && pointList.length) {
+			points.splice(0, points.length, ...pointList)
+			online.point = true
+		}
+		if (articleList && articleList.length) {
+			articles.splice(0, articles.length, ...articleList)
+			online.article = true
+		}
+		if (courseList && courseList.length) {
+			courses.splice(0, courses.length, ...courseList)
+			online.course = true
+		}
+		console.log('[星栖] 已从后端同步：动物', animalList.length, '点位', pointList.length, '文章', articleList.length)
+		return true
+	} catch (e) {
+		console.warn('[星栖] 后端未连接，使用本地演示数据：', e.message)
+		return false
+	}
+}
+
+/* ============ 登录态 ============ */
+/**
+ * 登录成功后调用：写入全局 state 并缓存到本地，下次启动自动恢复
+ * @param {Object} user  后端返回的用户对象 { id, phone, nickname, avatar, role }
+ * @param {String} token 后端返回的令牌
+ */
+export function setLogin(user, token) {
+	state.user = user || null
+	state.token = token || ''
+	state.loggedIn = !!user
+	// role 为 1 表示救助站账号
+	state.role = user && user.role === 1 ? 'org' : 'guest'
+	try {
+		uni.setStorageSync('xq_user', user)
+		uni.setStorageSync('xq_token', state.token)
+	} catch (e) {
+		console.warn('登录状态缓存失败', e)
+	}
+	// 登录后立刻同步一次收藏
+	loadFavorites()
+}
+
+/** 退出登录 */
+export function logout() {
+	state.user = null
+	state.token = ''
+	state.loggedIn = false
+	state.role = 'guest'
+	state.auth = 'none'
+	state.fav = []
+	try {
+		uni.removeStorageSync('xq_user')
+		uni.removeStorageSync('xq_token')
+	} catch (e) {}
+}
+
+/** App 启动时恢复上次的登录状态 */
+export function restoreLogin() {
+	try {
+		const user = uni.getStorageSync('xq_user')
+		const token = uni.getStorageSync('xq_token')
+		if (user && user.id) {
+			state.user = user
+			state.token = token || ''
+			state.loggedIn = true
+			state.role = user.role === 1 ? 'org' : 'guest'
+			loadFavorites()
+		}
+	} catch (e) {
+		console.warn('恢复登录状态失败', e)
+	}
+}
+
+/** 从后端加载我的收藏，未登录则清空 */
+export async function loadFavorites() {
+	if (!state.user) {
+		state.fav = []
+		return []
+	}
+	try {
+		const ids = await fetchMyFavorites(state.user.id)
+		state.fav = ids
+		return ids
+	} catch (e) {
+		console.warn('[星栖] 收藏读取失败：', e.message)
+		return state.fav
+	}
 }

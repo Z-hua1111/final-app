@@ -41,6 +41,7 @@
 
 <script>
 import { state, findAnimal, toast } from '@/store/index.js'
+import { addFavorite, removeFavorite } from '@/utils/api.js'
 export default {
 	data() {
 		return { state, a: {}, photoIdx: 0, photos: ['🐱', '🐾', '🩹', '📋'] }
@@ -56,15 +57,39 @@ export default {
 	},
 	methods: {
 		toast,
-		toggleFav() {
+		async toggleFav() {
+			if (!this.state.loggedIn || !this.state.user) {
+				toast('请先登录再收藏')
+				uni.navigateTo({ url: '/pages/login/login' })
+				return
+			}
 			const i = this.state.fav.indexOf(this.a.id)
-			if (i >= 0) this.state.fav.splice(i, 1)
-			else this.state.fav.push(this.a.id)
-			toast(i >= 0 ? '已取消收藏' : '已收藏')
+			try {
+				if (i >= 0) {
+					await removeFavorite(this.state.user.id, this.a.id)
+					this.state.fav.splice(i, 1)
+					toast('已取消收藏')
+				} else {
+					await addFavorite(this.state.user.id, this.a.id)
+					this.state.fav.push(this.a.id)
+					toast('已收藏')
+				}
+			} catch (e) {
+				toast('操作失败：' + (e.message || '未知错误'))
+			}
 		},
 		primaryAction() {
-			if (this.state.role === 'guest') uni.navigateTo({ url: '/pages/quiz/quiz?id=' + this.a.id })
-			else toast(this.primaryText + '：功能待接入')
+			if (this.state.role === 'guest') {
+				// 没登录先去登录，登录后回到这里再申请
+				if (!this.state.loggedIn) {
+					toast('请先登录')
+					uni.navigateTo({ url: '/pages/login/login' })
+					return
+				}
+				uni.navigateTo({ url: '/pages/quiz/quiz?id=' + this.a.id })
+			} else {
+				toast(this.primaryText + '：功能待接入')
+			}
 		}
 	}
 }

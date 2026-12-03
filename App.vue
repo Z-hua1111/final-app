@@ -1,7 +1,13 @@
 <script>
+	import { syncStore, restoreLogin } from '@/store/index.js'
+
 	export default {
 		onLaunch: function() {
 			console.log('星栖 App Launch')
+			// 先恢复上次登录状态，再拉取数据
+			restoreLogin()
+			// 启动时尝试从后端拉取数据，失败则自动沿用本地演示数据，界面不受影响
+			syncStore()
 		},
 		onShow: function() {
 			console.log('星栖 App Show')

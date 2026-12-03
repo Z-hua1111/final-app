@@ -1,3 +1,19 @@
+# ---- uni-app ----
 unpackage/
-.DS_Store
 .hbuilderx/
+node_modules/
+
+# ---- 后端 ----
+server/target/
+server/.idea/
+*.iml
+*.class
+
+# ---- 系统与编辑器 ----
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# ---- 本地备份 ----
+.backup-*/

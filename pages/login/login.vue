@@ -36,18 +36,39 @@
 </template>
 
 <script>
-import { state, toast } from '@/store/index.js'
+import { state, toast, setLogin } from '@/store/index.js'
+import { login, register } from '@/utils/api.js'
 export default {
 	data() {
-		return { admin: false, reg: false, mode: 'code', phone: '138 0000 1234', code: '', pwd: '123456', account: 'admin' }
+		return { admin: false, reg: false, mode: 'pwd', phone: '13800000001', code: '', pwd: '123456', account: 'admin', loading: false }
 	},
 	methods: {
-		sendCode() { toast('验证码已发送（演示）') },
-		doLogin() {
-			if (!this.phone) { toast('请输入手机号'); return }
-			state.loggedIn = true
-			state.role = 'guest'
-			uni.reLaunch({ url: '/pages/home/home' })
+		sendCode() { toast('演示环境未接入短信，请用密码登录') },
+		async doLogin() {
+			const phone = (this.phone || '').replace(/\s/g, '')
+			if (!phone) { toast('请输入手机号'); return }
+			if (!this.pwd) { toast('请输入密码'); return }
+			if (this.loading) return
+			this.loading = true
+			try {
+				if (this.reg) {
+					await register(phone, this.pwd)
+					toast('注册成功，正在登录…')
+				}
+				const data = await login(phone, this.pwd)
+				setLogin(data.user, data.token)
+				toast('欢迎回来，' + (data.user.nickname || phone))
+				setTimeout(() => {
+					// 从别的页面跳过来的，登录后原路返回；否则回首页
+					const pages = getCurrentPages()
+					if (pages.length > 1) uni.navigateBack()
+					else uni.reLaunch({ url: '/pages/home/home' })
+				}, 500)
+			} catch (e) {
+				toast(e.message || '登录失败')
+			} finally {
+				this.loading = false
+			}
 		},
 		doAdminLogin() {
 			state.loggedIn = true

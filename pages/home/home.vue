@@ -54,11 +54,13 @@
 
 <script>
 import { state, animals, notices } from '@/store/index.js'
+import { fetchAnimals } from '@/utils/api.js'
 export default {
 	data() {
 		return {
 			state,
 			notices,
+			animals: animals.slice(),
 			keyword: '',
 			quicks: [
 				['📮', '一键上报', '/pages/report/report?mode=quick'],
@@ -70,10 +72,22 @@ export default {
 	},
 	computed: {
 		notice() { return this.notices[this.state.noticeIdx] },
-		urgent() { return [animals[1], animals[0]] },
-		adoptable() { return animals.filter(a => a.status === '待领养') }
+		urgent() { return [this.animals[1], this.animals[0]] },
+		adoptable() { return this.animals.filter(a => a.status === '待领养') }
+	},
+	onShow() {
+		this.loadAnimals()
 	},
 	methods: {
+		async loadAnimals() {
+			try {
+				const list = await fetchAnimals()
+				if (list && list.length) this.animals = list
+			} catch (e) {
+				// 后端没开就继续用本地演示数据，不打扰用户
+				console.warn('[首页] 动物列表改用本地数据：', e.message)
+			}
+		},
 		go(url) { uni.navigateTo({ url }) },
 		switchTo(url) { uni.switchTab({ url }) },
 		nextNotice() { this.state.noticeIdx = (this.state.noticeIdx + 1) % this.notices.length },

@@ -19,16 +19,28 @@
 
 <script>
 import { state, animals } from '@/store/index.js'
+import { fetchAnimals } from '@/utils/api.js'
 export default {
 	data() {
-		return { state, types: ['全部', '猫', '狗', '其他'] }
+		return { state, animals: animals.slice(), types: ['全部', '猫', '狗', '其他'] }
 	},
 	computed: {
 		filtered() {
-			return animals.filter(a => a.status === '待领养' && (this.state.adoptType === '全部' || a.type === this.state.adoptType))
+			return this.animals.filter(a => a.status === '待领养' && (this.state.adoptType === '全部' || a.type === this.state.adoptType))
 		}
 	},
+	onShow() {
+		this.loadAnimals()
+	},
 	methods: {
+		async loadAnimals() {
+			try {
+				const list = await fetchAnimals()
+				if (list && list.length) this.animals = list
+			} catch (e) {
+				console.warn('[领养] 动物列表改用本地数据：', e.message)
+			}
+		},
 		go(url) { uni.navigateTo({ url }) }
 	}
 }

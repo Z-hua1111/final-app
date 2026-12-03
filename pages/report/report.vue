@@ -49,10 +49,11 @@
 
 <script>
 import { state, toast } from '@/store/index.js'
+import { createPoint } from '@/utils/api.js'
 export default {
 	data() {
 		return {
-			state, toast, mode: 'full', imgs: 1,
+			state, toast, mode: 'full', imgs: 1, submitting: false,
 			tips: { quick: '仅 3 个字段，快速上报高紧急等级求助', full: '完整填写，适合志愿者记录详细情况', pin: '自动带入地图中心坐标，定位更精准' },
 			form: { type: '猫', health: '受伤', level: '紧急', desc: '' }
 		}
@@ -61,9 +62,36 @@ export default {
 		if (options.mode) this.mode = options.mode
 	},
 	methods: {
-		submit() {
-			toast('上报已提交（演示）')
-			setTimeout(() => uni.switchTab({ url: '/pages/map/map' }), 800)
+		async submit() {
+			if (this.submitting) return
+			if (this.mode !== 'quick' && !this.form.desc.trim()) {
+				toast('请填一句现场描述')
+				return
+			}
+			this.submitting = true
+			// 速报默认按最高紧急等级处理
+			const urgent = this.mode === 'quick' || this.form.level === '紧急'
+			try {
+				await createPoint({
+					// 假地图用百分比坐标，先随机落点，接真实地图后换成经纬度
+					x: 12 + Math.floor(Math.random() * 76),
+					y: 16 + Math.floor(Math.random() * 62),
+					emoji: urgent ? '🚨' : '🥣',
+					color: urgent ? '#E8604C' : '#F59331',
+					type: urgent ? '紧急求助' : '固定投喂点',
+					title: this.form.type + ' · ' + (urgent ? '紧急求助' : '待观察'),
+					intro: this.form.desc.trim() || (this.form.type + '，状态' + this.form.health + '，等级' + this.form.level),
+					contact: (state.user && state.user.nickname) ? state.user.nickname : '匿名上报',
+					// 记到人头下，我的上报才能查出来
+					userId: (state.user && state.user.id) ? state.user.id : null
+				})
+				toast('上报已提交，正在打开地图')
+				setTimeout(() => uni.switchTab({ url: '/pages/map/map' }), 800)
+			} catch (e) {
+				toast('提交失败：' + (e.message || '未知错误'))
+			} finally {
+				this.submitting = false
+			}
 		}
 	}
 }

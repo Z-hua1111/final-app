@@ -20,17 +20,17 @@
 
 		<view class="tabbar">
 			<view class="tab" :class="{ on: current === 'home' }" @click="switchTo('/pages/home/home', 'home')">
-				<text class="ic">🏠</text><text class="tx">首页</text>
+				<view class="ic" :style="icStyle('home')"></view><text class="tx">首页</text>
 			</view>
 			<view class="tab" :class="{ on: current === 'map' }" @click="switchTo('/pages/map/map', 'map')">
-				<text class="ic">🗺️</text><text class="tx">地图</text>
+				<view class="ic" :style="icStyle('map')"></view><text class="tx">地图</text>
 			</view>
 			<view class="tab-mid" @click="showPublish = true"><text class="plus">＋</text></view>
 			<view class="tab" :class="{ on: current === 'adopt' }" @click="switchTo('/pages/adopt/adopt', 'adopt')">
-				<text class="ic">🐾</text><text class="tx">领养</text>
+				<view class="ic" :style="icStyle('adopt')"></view><text class="tx">领养</text>
 			</view>
 			<view class="tab" :class="{ on: current === 'mine' }" @click="switchTo('/pages/mine/mine', 'mine')">
-				<text class="ic">👤</text><text class="tx">我的</text>
+				<view class="ic" :style="icStyle('mine')"></view><text class="tx">我的</text>
 			</view>
 		</view>
 	</view>
@@ -49,6 +49,19 @@ export default {
 		this.syncCurrent()
 	},
 	methods: {
+		icStyle(key) {
+			// 选中用黄色实心图标，未选中用灰色描边图标
+			const name = key + (this.current === key ? '-on' : '')
+			return {
+				backgroundImage: 'url("/static/tabbar/' + name + '.png")',
+				backgroundSize: '100% 100%',
+				backgroundRepeat: 'no-repeat'
+			}
+		},
+		icon(key) {
+			// 选中用黄色实心图标，未选中用灰色描边图标
+			return '/static/tabbar/' + key + (this.current === key ? '-on' : '') + '.png'
+		},
 		syncCurrent() {
 			const pages = getCurrentPages()
 			const route = pages.length ? pages[pages.length - 1].route : ''
@@ -77,9 +90,8 @@ export default {
 .tabbar { display: flex; align-items: flex-end; height: 118rpx; background: #FFF;
 	border-top: 1rpx solid var(--line); padding-bottom: 14rpx; }
 .tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4rpx; height: 100rpx; }
-.tab .ic { font-size: 40rpx; line-height: 1; filter: grayscale(1); opacity: .55; }
+.tab .ic { width: 46rpx; height: 46rpx; display: block; }
 .tab .tx { font-size: 22rpx; color: var(--muted); }
-.tab.on .ic { filter: none; opacity: 1; }
 .tab.on .tx { color: var(--y2); font-weight: 700; }
 .tab-mid { width: 110rpx; display: flex; align-items: flex-start; justify-content: center; margin-top: -32rpx; }
 .plus { width: 96rpx; height: 96rpx; border-radius: 50%; background: var(--y); color: #3A2E10;

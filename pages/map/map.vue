@@ -36,16 +36,28 @@
 
 <script>
 import { state, points } from '@/store/index.js'
+import { fetchPoints } from '@/utils/api.js'
 export default {
 	data() {
-		return { state, points, types: ['紧急求助', '固定投喂点', '救助站', 'TNR 待抓捕', '待领养'] }
+		return { state, points: points.slice(), types: ['紧急求助', '固定投喂点', '救助站', 'TNR 待抓捕', '待领养'] }
 	},
 	computed: {
 		shownPoints() {
 			return this.points.filter(p => this.state.mapFilters.length === 0 || this.state.mapFilters.includes(p.type))
 		}
 	},
+	onShow() {
+		this.loadPoints()
+	},
 	methods: {
+		async loadPoints() {
+			try {
+				const list = await fetchPoints()
+				if (list && list.length) this.points = list
+			} catch (e) {
+				console.warn('[地图] 点位改用本地数据：', e.message)
+			}
+		},
 		go(url) { uni.navigateTo({ url }) },
 		filterSheet() {
 			uni.showActionSheet({
@@ -60,6 +72,11 @@ export default {
 		},
 		openPoint(p) {
 			state.selectedPoint = p.id
+			// 新上报的点位还没有关联动物档案，避免跳到空详情页
+			if (!p.animal) {
+				uni.showToast({ title: '该点位暂无关联档案', icon: 'none' })
+				return
+			}
 			uni.navigateTo({ url: '/pages/animal/animal?id=' + p.animal })
 		}
 	}

@@ -78,16 +78,16 @@
 		"backgroundTextStyle": "light"
 	},
 	"tabBar": {
-		"custom": true,
+		"custom": false,
 		"color": "#958B79",
-		"selectedColor": "#FFB300",
+		"selectedColor": "#F5A300",
 		"backgroundColor": "#FFFFFF",
 		"borderStyle": "white",
 		"list": [
-			{ "pagePath": "pages/home/home", "text": "首页" },
-			{ "pagePath": "pages/map/map", "text": "地图" },
-			{ "pagePath": "pages/adopt/adopt", "text": "领养" },
-			{ "pagePath": "pages/mine/mine", "text": "我的" }
+			{ "pagePath": "pages/home/home", "text": "首页", "iconPath": "static/tabbar/home.png", "selectedIconPath": "static/tabbar/home-on.png" },
+			{ "pagePath": "pages/map/map", "text": "地图", "iconPath": "static/tabbar/map.png", "selectedIconPath": "static/tabbar/map-on.png" },
+			{ "pagePath": "pages/adopt/adopt", "text": "领养", "iconPath": "static/tabbar/adopt.png", "selectedIconPath": "static/tabbar/adopt-on.png" },
+			{ "pagePath": "pages/mine/mine", "text": "我的", "iconPath": "static/tabbar/mine.png", "selectedIconPath": "static/tabbar/mine-on.png" }
 		]
 	},
 	"uniIdRouter": {}

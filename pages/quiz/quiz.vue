@@ -20,23 +20,58 @@
 	</view>
 </template>
 <script>
-import { quizSet, toast } from '@/store/index.js'
+import { state, quizSet, toast } from '@/store/index.js'
+import { submitApplication } from '@/utils/api.js'
 export default {
-	data() { return { type: null, idx: 0, answers: {}, types: [
+	data() { return { animalId: '', type: null, idx: 0, answers: {}, submitting: false, types: [
 		{ k: 'rent', e: '🏠', n: '租房族', d: '租住房屋，需确认房东与室友' },
 		{ k: 'student', e: '🎓', n: '学生党', d: '宿舍或校外租房，考虑毕业安排' },
 		{ k: 'owner', e: '🏡', n: '自有住房', d: '自有房产，家庭意见统一' }
 	] } },
+	onLoad(options) {
+		this.animalId = (options && options.id) || ''
+	},
 	computed: {
 		questions() { return quizSet[this.type] || [] },
 		q() { return this.questions[this.idx] || { q: '', o: [] } }
 	},
 	methods: {
 		start(k) { this.type = k; this.idx = 0; this.answers = {} },
-		next() {
+		async next() {
 			if (this.idx < this.questions.length - 1) { this.idx++; return }
-			toast('问卷已提交，正在评估匹配度')
-			setTimeout(() => uni.redirectTo({ url: '/pages/applyResult/applyResult' }), 800)
+			await this.submit()
+		},
+		/** 把答案拼成一段文字，作为申请理由存进数据库 */
+		answerText() {
+			return this.questions.map((q, i) => {
+				const o = q.o[this.answers[i]]
+				return (i + 1) + '. ' + q.q + ' → ' + (o === undefined ? '未作答' : o)
+			}).join('\n')
+		},
+		async submit() {
+			const user = state.user
+			if (!user) {
+				toast('请先登录再提交申请')
+				uni.navigateTo({ url: '/pages/login/login' })
+				return
+			}
+			if (this.submitting) return
+			this.submitting = true
+			try {
+				await submitApplication({
+					animalId: this.animalId || 'a1',
+					userId: user.id,
+					name: user.nickname || user.phone,
+					phone: user.phone,
+					reason: '领养问卷（' + this.type + '）\n' + this.answerText()
+				})
+				toast('问卷已提交，申请进入审核')
+				setTimeout(() => uni.redirectTo({ url: '/pages/applyResult/applyResult' }), 800)
+			} catch (e) {
+				toast('提交失败：' + (e.message || '未知错误'))
+			} finally {
+				this.submitting = false
+			}
 		}
 	}
 }
