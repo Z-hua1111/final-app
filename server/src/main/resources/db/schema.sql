@@ -84,6 +84,7 @@ CREATE TABLE point (
   title       VARCHAR(80)   DEFAULT NULL,
   intro       TEXT                   COMMENT '点位描述',
   contact     VARCHAR(60)   DEFAULT NULL,
+  photos      VARCHAR(500)  DEFAULT NULL COMMENT '现场照片路径，逗号分隔',
   animal_id   BIGINT        DEFAULT NULL COMMENT '关联动物',
   user_id     BIGINT        DEFAULT NULL COMMENT '上报人',
   create_time DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,

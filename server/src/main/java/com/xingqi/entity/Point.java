@@ -39,6 +39,9 @@ public class Point {
 
     private String contact;
 
+    /** 现场照片路径，多张用英文逗号分隔 */
+    private String photos;
+
     private Long animalId;
 
     private Long userId;

@@ -6,8 +6,12 @@ node_modules/
 # ---- 后端 ----
 server/target/
 server/.idea/
+server/uploads/
 *.iml
 *.class
+
+# ---- 上传文件 ----
+uploads/
 
 # ---- 系统与编辑器 ----
 .DS_Store

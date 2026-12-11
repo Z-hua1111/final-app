@@ -22,12 +22,12 @@ xingqi-server
     │   ├── XingqiApplication.java      启动类
     │   ├── common/                     Result 统一返回、全局异常处理
     │   ├── config/WebConfig.java       跨域配置
-    │   ├── entity/                     6 个实体
-    │   ├── mapper/                     6 个 Mapper（继承 BaseMapper）
-    │   └── controller/                 7 个控制器
+    │   ├── entity/                     实体类
+    │   ├── mapper/                     Mapper（继承 BaseMapper）
+    │   └── controller/                 业务控制器，含图片上传
     └── resources
-        ├── application.yml             端口、数据源
-        └── db/schema.sql               建库建表 + 初始数据
+        ├── application.yml             端口、数据源、上传大小限制
+        └── db/                         schema.sql 与增量 SQL 脚本
 ```
 
 ## 启动步骤
@@ -54,6 +54,8 @@ mysql -uroot -p123456 < src/main/resources/db/schema.sql
 
 库名 `xingqi`，共 7 张表：`user`、`animal`、`application`、`point`、`article`、`course`、`favorite`。
 
+> 旧库升级：如果 `point` 表还没有 `photos` 字段，执行 `src/main/resources/db/v3-point-photos.sql` 即可；新建库导入 `schema.sql` 时已包含该字段。
+
 初始账号：
 
 | 手机号 | 密码 | 角色 |
@@ -68,6 +70,7 @@ mysql -uroot -p123456 < src/main/resources/db/schema.sql
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | GET | `/api/ping` | 健康检查（含数据库状态） |
+| POST | `/api/upload` | 现场图片上传，文件保存到后端运行目录 `uploads/`，返回 `/uploads/xxx.jpg` |
 | POST | `/api/auth/register` | 注册 |
 | POST | `/api/auth/login` | 登录，返回 token + 用户信息 |
 | GET | `/api/animals?status=0` | 动物列表，可按状态筛选 |
@@ -111,7 +114,7 @@ curl -X POST http://localhost:8080/api/applications \
 
 - [ ] 密码目前明文存储，正式交付前应改为 BCrypt 加密
 - [ ] token 只做了 UUID 生成，未做校验拦截（结课演示够用）
-- [ ] 图片上传接口未实现（先复用前端 `static/` 本地图）
+- [ ] 科普封面、认证证明材料还未走文件上传；上报表单现场照片已通过 `/api/upload` 保存到后端 `uploads/` 目录
 - [ ] 收藏表已建，接口未写
 
 ## 前端对接状态（已接入）
