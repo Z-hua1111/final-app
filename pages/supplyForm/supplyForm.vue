@@ -4,20 +4,42 @@
 		<view class="card">
 			<view class="form-label">物资名称</view><input v-model="form.title" class="ipt" placeholder="例如：猫粮 10kg" />
 			<view class="form-label">数量</view><input v-model="form.qty" class="ipt" placeholder="例如：2 袋" />
-			<view class="form-label">位置</view><input v-model="form.loc" class="ipt" placeholder="例如：滨江区 · 江南大道" />
+			<view class="form-label">位置</view>
+			<view class="loc-row">
+				<input v-model="form.loc" class="ipt grow" placeholder="例如：七星区 · 七星路社区" />
+				<text class="loc-btn" @click="useLocation">{{ locBusy ? '定位中…' : '用当前' }}</text>
+			</view>
 			<view class="form-label">补充说明</view><textarea v-model="form.desc" placeholder="补充说明…" />
 		</view>
 		<view class="pad"><button class="btn y block" @click="submit">{{ submitting ? '发布中…' : '发布' }}</button></view>
 	</view>
 </template>
 <script>
-import { state, toast } from '@/store/index.js'
+import { state, toast, locateMe } from '@/store/index.js'
 import { createSupply } from '@/utils/api.js'
 export default {
 	data() {
-		return { kind: 'need', submitting: false, form: { title: '', qty: '', loc: '', desc: '' } }
+		return { state, kind: 'need', submitting: false, locBusy: false, form: { title: '', qty: '', loc: '', desc: '' } }
+	},
+	onLoad() {
+		// 进页面就把当前位置填进「位置」，用户不用手打
+		if (!this.form.loc && this.state.city && this.state.locState === 'ok') this.form.loc = this.state.city
+		else if (!this.form.loc) this.useLocation(false)
 	},
 	methods: {
+		async useLocation(showTip = true) {
+			if (this.locBusy) return
+			this.locBusy = true
+			try {
+				const r = await locateMe(true)
+				this.form.loc = r.label
+				if (showTip) toast('已填入当前位置')
+			} catch (e) {
+				if (showTip) toast(e.message || '定位失败')
+			} finally {
+				this.locBusy = false
+			}
+		},
 		async submit() {
 			if (this.submitting) return
 			if (!this.form.title.trim()) {
@@ -52,4 +74,7 @@ export default {
 .seg text { flex: 1; text-align: center; padding: 16rpx; background: #FFF; border-radius: 999rpx; font-size: 24rpx; }
 .seg text.on { background: var(--y); font-weight: 700; }
 .ipt { height: 80rpx; background: #FFF; border: 1rpx solid var(--line); border-radius: 14rpx; padding: 0 20rpx; font-size: 26rpx; width: 100%; }
+.loc-row { display: flex; align-items: center; gap: 12rpx; }
+.loc-row .ipt { flex: 1; width: auto; }
+.loc-btn { flex: 0 0 auto; padding: 0 26rpx; height: 80rpx; line-height: 78rpx; border-radius: 14rpx; background: var(--y-soft); border: 1rpx solid var(--y-line); color: #8A6A12; font-size: 24rpx; }
 </style>

@@ -8,8 +8,16 @@
 	</view>
 </template>
 <script>
-import { messages } from '@/store/index.js'
-export default { data() { return { messages } }, methods: { read(m) { m.read = true }, readAll() { this.messages.forEach(m => m.read = true) } } }
+import { messages, syncUnread } from '@/store/index.js'
+export default {
+	data() { return { messages } },
+	onShow() { syncUnread() },
+	methods: {
+		// 通过页面里的响应式引用打已读，首页红点再按未读数刷新
+		read(m) { m.read = true; syncUnread() },
+		readAll() { this.messages.forEach(m => { m.read = true }); syncUnread() }
+	}
+}
 </script>
 <style scoped>
 .more { color: var(--y2); font-size: 24rpx; }

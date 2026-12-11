@@ -78,7 +78,7 @@ export default {
 				{ id: 3, nick: '志愿者 阿琳', phone: '139****2210', role: '志愿者' }
 			],
 			audits: [
-				{ id: 1, ic: '📮', title: '受伤橘猫上报', desc: '滨江区 · 文一路 · 紧急求助', done: false },
+				{ id: 1, ic: '📮', title: '受伤橘猫上报', desc: '七星区 · 七星路 · 紧急求助', done: false },
 				{ id: 2, ic: '📄', title: '小橘 · 领养申请', desc: '申请人：张三 · 预审通过', done: false },
 				{ id: 3, ic: '📦', title: '猫粮 10kg 捐赠', desc: '居民李女士 · 待对接', done: true }
 			],

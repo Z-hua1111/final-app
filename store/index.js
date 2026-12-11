@@ -3,11 +3,13 @@
  * 数据来自界面 demo3.0，先用本地模拟数据跑通界面，后续替换为接口请求。
  */
 
+import { reactive } from 'vue'
 import { fetchAnimals, fetchPoints, fetchArticles, fetchCourses, fetchMyFavorites } from '@/utils/api.js'
+import { locate } from '@/utils/location.js'
 
 /* ============ 动物档案 ============ */
 export const animals = [
-	{ id: 'a1', name: '小橘', emoji: '🐱', cover: '/static/pets/a1.jpg', bg: 'linear-gradient(135deg,#FFE0A3,#FFC966)', type: '猫', age: '3个月', gender: '公', fur: '橘白', temper: '亲人活泼', status: '待领养', loc: '滨江区 · 文一路社区', finder: '志愿者 阿琳', found: '2026-11-12', org: '星栖社区救助站', desc: '车棚下发现，右后腿轻微擦伤，已就医处理，由志愿者临时寄养，性格亲人适合家庭领养。',
+	{ id: 'a1', name: '小橘', emoji: '🐱', cover: '/static/pets/a1.jpg', bg: 'linear-gradient(135deg,#FFE0A3,#FFC966)', type: '猫', age: '3个月', gender: '公', fur: '橘白', temper: '亲人活泼', status: '待领养', loc: '七星区 · 七星路社区', finder: '志愿者 阿琳', found: '2026-11-12', org: '星栖社区救助站', desc: '车棚下发现，右后腿轻微擦伤，已就医处理，由志愿者临时寄养，性格亲人适合家庭领养。',
 		timeline: [
 			{ d: '11-12', t: '发现上报', x: '居民王女士在车棚下发现，一键紧急速报，自动定位。' },
 			{ d: '11-12', t: '志愿者接单', x: '志愿者阿琳接单，建立数字档案，初步检查轻微擦伤。' },
@@ -15,14 +17,14 @@ export const animals = [
 			{ d: '11-18', t: '疫苗驱虫', x: '完成首针猫三联与体内外驱虫。' },
 			{ d: '11-23', t: '上架领养', x: '伤愈，状态更新为待领养。' }
 		] },
-	{ id: 'a2', name: '豆豆', emoji: '🐶', cover: '/static/pets/a2.jpg', bg: 'linear-gradient(135deg,#F5E6C8,#DCC49A)', type: '狗', age: '1岁', gender: '母', fur: '浅棕', temper: '温顺', status: '医疗中', loc: '西湖区 · 高校南门', finder: '高校爱宠社', found: '2026-11-20', org: '高校爱宠社团', desc: '前爪受伤正在住院观察，暂不开放领养，已发起笼子与狗粮物资求助。',
+	{ id: 'a2', name: '豆豆', emoji: '🐶', cover: '/static/pets/a2.jpg', bg: 'linear-gradient(135deg,#F5E6C8,#DCC49A)', type: '狗', age: '1岁', gender: '母', fur: '浅棕', temper: '温顺', status: '医疗中', loc: '雁山区 · 师大南门', finder: '高校爱宠社', found: '2026-11-20', org: '高校爱宠社团', desc: '前爪受伤正在住院观察，暂不开放领养，已发起笼子与狗粮物资求助。',
 		timeline: [
 			{ d: '11-20', t: '定点上报', x: '地图定点上报，标记紧急等级高。' },
 			{ d: '11-20', t: '接单转运', x: '志愿者接送至合作医院。' },
 			{ d: '11-21', t: '就医记录', x: '前爪骨裂打石膏，预计四周恢复。' },
 			{ d: '11-25', t: '物资求助', x: '发起笼子与狗粮缺口，已收到 3 份捐赠。' }
 		] },
-	{ id: 'a3', name: '芝麻', emoji: '🐈‍⬛', cover: '/static/pets/a3.jpg', bg: 'linear-gradient(135deg,#D8D2C6,#AFA79A)', type: '猫', age: '2岁', gender: '公', fur: '黑色', temper: '慢热', status: 'TNR 完成', loc: '滨江区 · 垃圾站旁', finder: '志愿者 老陈', found: '2026-10-08', org: '星栖社区救助站', desc: '固定投喂点常驻猫，已完成 TNR 剪耳标记，术后恢复良好，已原址放归。',
+	{ id: 'a3', name: '芝麻', emoji: '🐈‍⬛', cover: '/static/pets/a3.jpg', bg: 'linear-gradient(135deg,#D8D2C6,#AFA79A)', type: '猫', age: '2岁', gender: '公', fur: '黑色', temper: '慢热', status: 'TNR 完成', loc: '七星区 · 垃圾站旁', finder: '志愿者 老陈', found: '2026-10-08', org: '星栖社区救助站', desc: '固定投喂点常驻猫，已完成 TNR 剪耳标记，术后恢复良好，已原址放归。',
 		timeline: [
 			{ d: '10-08', t: '发现上报', x: '投喂点巡查上报，标记 TNR 待抓捕。' },
 			{ d: '10-11', t: '诱捕成功', x: '诱捕笼安全捕获，转运医院。' },
@@ -30,14 +32,14 @@ export const animals = [
 			{ d: '10-16', t: '术后静养', x: '观察恢复良好。' },
 			{ d: '10-20', t: '放归', x: '原址放归，持续投喂观察。' }
 		] },
-	{ id: 'a4', name: '团子', emoji: '🐰', cover: '/static/pets/a4.png', bg: 'linear-gradient(135deg,#F6E3E8,#E7BFCB)', type: '其他', age: '6个月', gender: '母', fur: '白色', temper: '安静', status: '待领养', loc: '拱墅区 · 运河社区', finder: '居民 李女士', found: '2026-11-24', org: '星栖社区救助站', desc: '从弃养纸箱中救出，健康状态良好，已完成基础体检与驱虫。',
+	{ id: 'a4', name: '团子', emoji: '🐰', cover: '/static/pets/a4.png', bg: 'linear-gradient(135deg,#F6E3E8,#E7BFCB)', type: '其他', age: '6个月', gender: '母', fur: '白色', temper: '安静', status: '待领养', loc: '秀峰区 · 榕湖社区', finder: '居民 李女士', found: '2026-11-24', org: '星栖社区救助站', desc: '从弃养纸箱中救出，健康状态良好，已完成基础体检与驱虫。',
 		timeline: [
 			{ d: '11-24', t: '紧急上报', x: '垃圾桶旁发现被遗弃幼兔。' },
 			{ d: '11-24', t: '接单救助', x: '志愿者接单带回寄养。' },
 			{ d: '11-25', t: '基础体检', x: '体检健康，完成驱虫。' },
 			{ d: '11-26', t: '上架领养', x: '档案录入完成，开放申请。' }
 		] },
-	{ id: 'a5', name: '大黄', emoji: '🐕', cover: '/static/pets/a5-v2.jpg', bg: 'linear-gradient(135deg,#F9E2B6,#E8C373)', type: '狗', age: '4岁', gender: '公', fur: '土黄', temper: '稳重', status: '放归', loc: '滨江区 · 江边绿地', finder: '救助站', found: '2026-09-15', org: '星栖社区救助站', desc: '长期流浪，完成 TNR 后原址放归，由固定投喂点持续照看。',
+	{ id: 'a5', name: '大黄', emoji: '🐕', cover: '/static/pets/a5-v2.jpg', bg: 'linear-gradient(135deg,#F9E2B6,#E8C373)', type: '狗', age: '4岁', gender: '公', fur: '土黄', temper: '稳重', status: '放归', loc: '象山区 · 漓江绿地', finder: '救助站', found: '2026-09-15', org: '星栖社区救助站', desc: '长期流浪，完成 TNR 后原址放归，由固定投喂点持续照看。',
 		timeline: [
 			{ d: '09-15', t: '救助站接收', x: '人流大区域转运观察。' },
 			{ d: '09-22', t: 'TNR 绝育', x: '绝育 + 剪耳标记。' },
@@ -47,9 +49,9 @@ export const animals = [
 
 /* ============ 地图点位 ============ */
 export const points = [
-	{ id: 'p1', x: 24, y: 36, emoji: '🚨', color: '#E8604C', type: '紧急求助', title: '受伤猫咪上报点', desc: '文一路车棚下橘猫后腿擦伤，已接单。', contact: '王女士 138****2210', animal: 'a1' },
-	{ id: 'p2', x: 62, y: 22, emoji: '🥣', color: '#F59331', type: '固定投喂点', title: '投喂点 · 高校南门', desc: '每日 18:00 投喂，4 只猫稳定活动。', contact: '高校爱宠社', animal: 'a3' },
-	{ id: 'p3', x: 78, y: 58, emoji: '🏥', color: '#4B8FD6', type: '救助站', title: '合作宠物医院', desc: '救助优惠价，已接诊 12 例。', contact: '0571-8888****', animal: 'a2' },
+	{ id: 'p1', x: 24, y: 36, emoji: '🚨', color: '#E8604C', type: '紧急求助', title: '受伤猫咪上报点', desc: '七星路车棚下橘猫后腿擦伤，已接单。', contact: '王女士 138****2210', animal: 'a1' },
+	{ id: 'p2', x: 62, y: 22, emoji: '🥣', color: '#F59331', type: '固定投喂点', title: '投喂点 · 师大南门', desc: '每日 18:00 投喂，4 只猫稳定活动。', contact: '高校爱宠社', animal: 'a3' },
+	{ id: 'p3', x: 78, y: 58, emoji: '🏥', color: '#4B8FD6', type: '救助站', title: '合作宠物医院', desc: '救助优惠价，已接诊 12 例。', contact: '0773-8888****', animal: 'a2' },
 	{ id: 'p4', x: 40, y: 70, emoji: '🏠', color: '#4B8FD6', type: '救助站', title: '星栖社区救助站', desc: '寄养 8 只，缺猫粮 20kg、笼子 3 个。', contact: '志愿者 老陈', animal: 'a4' },
 	{ id: 'p5', x: 16, y: 60, emoji: '✂️', color: '#E8604C', type: 'TNR 待抓捕', title: 'TNR 待抓捕点', desc: '垃圾站旁 2 只未绝育猫，周末诱捕。', contact: '志愿者 阿琳', animal: 'a3' },
 	{ id: 'p6', x: 86, y: 40, emoji: '🐾', color: '#3FA269', type: '待领养', title: '待领养展示点', desc: '周末领养日，3 只猫狗可互动。', contact: '社区居委会', animal: 'a5' }
@@ -57,17 +59,17 @@ export const points = [
 
 /* ============ 物资互助 ============ */
 export const needs = [
-	{ id: 'n1', title: '碘伏 + 纱布', qty: '各 5 份', loc: '文一路救助点', urgent: true, who: '志愿者 阿琳', time: '10 分钟前', status: '待对接' },
+	{ id: 'n1', title: '碘伏 + 纱布', qty: '各 5 份', loc: '七星路救助点', urgent: true, who: '志愿者 阿琳', time: '10 分钟前', status: '待对接' },
 	{ id: 'n2', title: '幼猫奶粉', qty: '2 罐', loc: '社区救助站', urgent: false, who: '救助站 老陈', time: '2 小时前', status: '已对接' },
-	{ id: 'n3', title: '笼子（大号）', qty: '3 个', loc: '高校南门', urgent: true, who: '高校爱宠社', time: '昨天', status: '待对接' }
+	{ id: 'n3', title: '笼子（大号）', qty: '3 个', loc: '师大南门', urgent: true, who: '高校爱宠社', time: '昨天', status: '待对接' }
 ]
 export const donates = [
-	{ id: 'd1', title: '猫粮 10kg', qty: '1 袋', loc: '滨江区 · 江南大道', who: '居民 李女士', time: '1 小时前', status: '可自取' },
-	{ id: 'd2', title: '旧猫窝', qty: '2 件', loc: '拱墅区 · 运河社区', who: '志愿者 小周', time: '昨天', status: '可自取' }
+	{ id: 'd1', title: '猫粮 10kg', qty: '1 袋', loc: '七星区 · 七星路', who: '居民 李女士', time: '1 小时前', status: '可自取' },
+	{ id: 'd2', title: '旧猫窝', qty: '2 件', loc: '秀峰区 · 榕湖社区', who: '志愿者 小周', time: '昨天', status: '可自取' }
 ]
 export const ledger = [
 	{ t: '11-26', n: '猫粮 10kg', io: '入库', from: '居民 李女士' },
-	{ t: '11-25', n: '碘伏 5 份', io: '出库', from: '→ 文一路救助点' },
+	{ t: '11-25', n: '碘伏 5 份', io: '出库', from: '→ 七星路救助点' },
 	{ t: '11-24', n: '笼子 2 个', io: '入库', from: '高校爱宠社' }
 ]
 
@@ -78,8 +80,8 @@ export const messages = [
 	{ id: 'm3', ic: '📦', type: '物资到账', title: '捐赠物资已确认入库', desc: '你捐赠的猫粮已由社区救助站签收。', time: '昨天' }
 ]
 export const notices = [
-	{ t: '线下领养日 · 本周六 14:00', d: '滨江区文一路社区活动中心，3 只猫狗现场互动，欢迎围观。' },
-	{ t: '冬季 TNR 行动启动', d: '面向滨江区 5 个固定投喂点，招募志愿者与诱捕笼。' },
+	{ t: '线下领养日 · 本周六 14:00', d: '七星区七星路社区活动中心，3 只猫狗现场互动，欢迎围观。' },
+	{ t: '冬季 TNR 行动启动', d: '面向七星区 5 个固定投喂点，招募志愿者与诱捕笼。' },
 	{ t: '平台公约更新', d: '领养需签署公约并配合 1 周 / 1 月 / 3 月回访，降低二次弃养。' }
 ]
 
@@ -125,14 +127,23 @@ export const quizSet = {
 }
 
 /* ============ 运行时状态（对应 demo 的 S） ============ */
-export const state = {
+// 用 reactive 包一层：store 里的函数（定位、消息已读等）直接改 state 也能触发界面更新
+export const state = reactive({
 	loggedIn: false,
 	guideSeen: false,
 	role: 'guest', // guest / volunteer / org / admin
 	auth: 'none',
 	user: null,     // 登录用户 { id, phone, nickname, avatar, role }
 	token: '',      // 登录令牌
-	city: '杭州市滨江区',
+	city: '桂林市七星区',    // 定位结果；未拿到 GPS 时先按桂林市七星区显示
+	locState: 'idle',        // idle | locating | ok | fail
+	locLabel: '',            // 完整地址文案
+	locMsg: '',              // 定位失败原因 / 精度提示
+	lat: null,
+	lng: null,
+	locAccuracy: null,
+	town: '七星区',           // 区县名
+	msgUnread: messages.filter((m) => !m.read).length, // 未读消息数，首页铃铛红点用
 	fav: [],
 	noticeIdx: 0,
 	mapFilters: [],
@@ -143,7 +154,7 @@ export const state = {
 	adoptType: '全部',
 	needList: needs.slice(),
 	donateList: donates.slice()
-}
+})
 
 /* ============ 工具方法 ============ */
 export function findAnimal(id) {
@@ -161,6 +172,59 @@ export function toast(msg) {
 	// #ifdef APP-PLUS || H5
 	uni.showToast({ title: msg, icon: 'none' })
 	// #endif
+}
+
+/* ============ 定位 ============ */
+let locatingPromise = null
+
+/**
+ * 真实定位，结果写入全局 state
+ * @param {Boolean} force 忽略缓存，强制重新定位
+ */
+export function locateMe(force = false) {
+	if (locatingPromise) return locatingPromise
+	state.locState = 'locating'
+	state.locMsg = ''
+	locatingPromise = locate({ force })
+		.then((r) => {
+			state.lat = r.lat
+			state.lng = r.lng
+			state.locAccuracy = r.accuracy || null
+			state.city = r.label || '桂林市'
+			state.town = r.district || ''
+			state.locLabel = r.label
+			state.locState = 'ok'
+			state.locMsg = r.inService ? '' : '当前位置不在桂林服务范围内'
+			return r
+		})
+		.catch((e) => {
+			state.locState = 'fail'
+			state.locMsg = e.message || '定位失败'
+			// 拿不到真实坐标就按默认辖区显示，别让界面空着
+			if (!state.city) { state.city = '桂林市七星区'; state.town = '七星区' }
+			throw e
+		})
+		.finally(() => { locatingPromise = null })
+	return locatingPromise
+}
+
+/** 手动选定的区域（用户拒绝授权时的兜底） */
+export function setCityManually(name) {
+	state.city = name
+	state.town = name.replace(/^桂林市/, '')
+	state.locLabel = name
+	state.locState = 'ok'
+	state.locMsg = '手动选择'
+}
+
+/* ============ 消息已读 ============ */
+/**
+ * 同步未读数，首页铃铛红点跟着它走
+ * 注意：已读标记请在页面里对 messages 的响应式项赋值（m.read = true）后再调用这里
+ */
+export function syncUnread() {
+	state.msgUnread = messages.filter((m) => !m.read).length
+	return state.msgUnread
 }
 
 /* ============ 后端同步 ============ */

@@ -18,7 +18,7 @@
     <description>星栖 · 流浪动物救助领养平台后端</description>
 
     <properties>
-        <java.version>21</java.version>
+        <java.version>17</java.version>
         <lombok.version>1.18.42</lombok.version>
         <mybatis-plus.version>3.5.12</mybatis-plus.version>
     </properties>

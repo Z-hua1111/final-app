@@ -21,8 +21,8 @@ CREATE TABLE IF NOT EXISTS supply (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='物资互助表';
 
 INSERT INTO supply (kind, title, qty, loc, urgent, who, status, intro, create_time) VALUES
-('need', '碘伏 + 纱布', '各 5 份', '文一路救助点', 1, '志愿者 阿琳', '待对接', '外伤处理耗材告急，附近有货的请联系', NOW() - INTERVAL 10 MINUTE),
+('need', '碘伏 + 纱布', '各 5 份', '七星路救助点', 1, '志愿者 阿琳', '待对接', '外伤处理耗材告急，附近有货的请联系', NOW() - INTERVAL 10 MINUTE),
 ('need', '幼猫奶粉', '2 罐', '社区救助站', 0, '救助站 老陈', '已对接', '三只两周大的幼猫需要', NOW() - INTERVAL 2 HOUR),
-('need', '笼子（大号）', '3 个', '高校南门', 1, '高校爱宠社', '待对接', '用于 TNR 诱捕周转', NOW() - INTERVAL 1 DAY),
-('donate', '猫粮 10kg', '1 袋', '滨江区 · 江南大道', 0, '居民 李女士', '可自取', '开封一个月，猫吃不完', NOW() - INTERVAL 1 HOUR),
-('donate', '旧猫窝', '2 件', '拱墅区 · 运河社区', 0, '志愿者 小周', '可自取', '清洗过，适合冬天垫窝', NOW() - INTERVAL 1 DAY);
+('need', '笼子（大号）', '3 个', '师大南门', 1, '高校爱宠社', '待对接', '用于 TNR 诱捕周转', NOW() - INTERVAL 1 DAY),
+('donate', '猫粮 10kg', '1 袋', '七星区 · 七星路', 0, '居民 李女士', '可自取', '开封一个月，猫吃不完', NOW() - INTERVAL 1 HOUR),
+('donate', '旧猫窝', '2 件', '秀峰区 · 榕湖社区', 0, '志愿者 小周', '可自取', '清洗过，适合冬天垫窝', NOW() - INTERVAL 1 DAY);

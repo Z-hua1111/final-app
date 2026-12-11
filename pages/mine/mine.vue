@@ -1,8 +1,7 @@
 <template>
 	<view class="page mine-page">
-		<view class="status-hold"></view>
 		<view class="hero" @click="openLogin">
-			<view class="avatar">🐾</view>
+			<view class="avatar"><image class="avatar-ic" src="/static/icons/paw.svg" mode="aspectFit"></image></view>
 			<view class="grow">
 				<view class="nm">{{ state.loggedIn ? ('星友 · ' + (state.user && state.user.nickname ? state.user.nickname : '小星')) : '点击登录' }}</view>
 				<view class="role">{{ roleText }}</view>
@@ -18,20 +17,44 @@
 		</view>
 
 		<view class="card menu">
-			<view class="menu-item" @click="go('/pages/messages/messages')"><text class="mi">💬</text><view class="grow">消息中心</view><text class="arrow">›</text></view>
-			<view class="menu-item" @click="go('/pages/listPage/listPage?type=report')"><text class="mi">📮</text><view class="grow">我的上报</view><text class="arrow">›</text></view>
-			<view class="menu-item" @click="go('/pages/listPage/listPage?type=fav')"><text class="mi">💖</text><view class="grow">我的收藏</view><text class="arrow">›</text></view>
-			<view class="menu-item" @click="go('/pages/visit/visit')"><text class="mi">📅</text><view class="grow">回访打卡</view><text class="arrow">›</text></view>
+			<view class="menu-item" @click="go('/pages/messages/messages')">
+				<view class="mi-ic i-chat"><image class="mi-img" src="/static/icons/chat.svg" mode="aspectFit"></image></view>
+				<view class="grow">消息中心</view><text class="arrow">›</text>
+			</view>
+			<view class="menu-item" @click="go('/pages/listPage/listPage?type=report')">
+				<view class="mi-ic i-report"><image class="mi-img" src="/static/icons/report.svg" mode="aspectFit"></image></view>
+				<view class="grow">我的上报</view><text class="arrow">›</text>
+			</view>
+			<view class="menu-item" @click="go('/pages/listPage/listPage?type=fav')">
+				<view class="mi-ic i-fav"><image class="mi-img" src="/static/icons/heart.svg" mode="aspectFit"></image></view>
+				<view class="grow">我的收藏</view><text class="arrow">›</text>
+			</view>
+			<view class="menu-item" @click="go('/pages/visit/visit')">
+				<view class="mi-ic i-visit"><image class="mi-img" src="/static/icons/calendar.svg" mode="aspectFit"></image></view>
+				<view class="grow">回访打卡</view><text class="arrow">›</text>
+			</view>
 		</view>
 
 		<view class="card menu">
-			<view class="menu-item" @click="go('/pages/cert/cert')"><text class="mi">🪪</text><view class="grow">身份认证</view><text class="arrow">›</text></view>
-			<view class="menu-item" @click="go('/pages/org/org')"><text class="mi">🏢</text><view class="grow">机构工作台</view><text class="arrow">›</text></view>
-			<view class="menu-item" @click="go('/pages/guide/guide')"><text class="mi">📖</text><view class="grow">新手引导</view><text class="arrow">›</text></view>
+			<view class="menu-item" @click="go('/pages/cert/cert')">
+				<view class="mi-ic i-cert"><image class="mi-img" src="/static/icons/idcard.svg" mode="aspectFit"></image></view>
+				<view class="grow">身份认证</view><text class="arrow">›</text>
+			</view>
+			<view class="menu-item" @click="go('/pages/org/org')">
+				<view class="mi-ic i-org"><image class="mi-img" src="/static/icons/building.svg" mode="aspectFit"></image></view>
+				<view class="grow">机构工作台</view><text class="arrow">›</text>
+			</view>
+			<view class="menu-item" @click="go('/pages/guide/guide')">
+				<view class="mi-ic i-guide"><image class="mi-img" src="/static/icons/book.svg" mode="aspectFit"></image></view>
+				<view class="grow">新手引导</view><text class="arrow">›</text>
+			</view>
 		</view>
 
 		<view v-if="state.loggedIn" class="card menu">
-			<view class="menu-item" @click="doLogout"><text class="mi">🚪</text><view class="grow">退出登录</view><text class="arrow">›</text></view>
+			<view class="menu-item" @click="doLogout">
+				<view class="mi-ic i-out"><image class="mi-img" src="/static/icons/logout.svg" mode="aspectFit"></image></view>
+				<view class="grow">退出登录</view><text class="arrow">›</text>
+			</view>
 		</view>
 
 		<view class="skeleton-note">骨架页面：登录状态、角色、认证都接的是全局 state，登录后可联动显示。</view>
@@ -105,10 +128,10 @@ export default {
 </script>
 
 <style scoped>
-.status-hold { height: 60rpx; background: #EEE6D6; }
 .mine-page { padding-bottom: 0; }
-.hero { display: flex; align-items: center; gap: 20rpx; background: linear-gradient(180deg,#FFE9A8,#FFF6DF); padding: 28rpx; border-radius: 0 0 32rpx 32rpx; }
-.avatar { width: 110rpx; height: 110rpx; border-radius: 50%; background: #FFF; display: flex; align-items: center; justify-content: center; font-size: 60rpx; }
+.hero { display: flex; align-items: center; gap: 20rpx; background: linear-gradient(180deg,#FFE9A8,#FFF6DF); padding: 28rpx; padding-top: calc(28rpx + env(safe-area-inset-top)); border-radius: 0 0 32rpx 32rpx; }
+.avatar { width: 110rpx; height: 110rpx; border-radius: 50%; background: linear-gradient(135deg,#FFEFCE,#FFD37F); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 4rpx rgba(255,255,255,.6); }
+.avatar-ic { width: 58rpx; height: 58rpx; }
 .nm { font-size: 32rpx; font-weight: 700; }
 .role { font-size: 22rpx; color: #8C8272; margin-top: 8rpx; }
 .stats { display: flex; margin-top: 24rpx; }
@@ -116,4 +139,16 @@ export default {
 .st b { display: block; font-size: 36rpx; }
 .st span { display: block; font-size: 22rpx; color: var(--muted); margin-top: 4rpx; }
 .menu { padding: 0; overflow: hidden; }
+/* 菜单图标：圆角浅色底 + 线性扁平图标 */
+.mi-ic { width: 66rpx; height: 66rpx; border-radius: 22rpx; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
+.mi-img { width: 34rpx; height: 34rpx; }
+.i-chat { background: linear-gradient(135deg,#FFF6E4,#FFE6BE); }
+.i-report { background: linear-gradient(135deg,#FFF2EA,#FFDCCE); }
+.i-fav { background: linear-gradient(135deg,#FFF1F1,#FFDADA); }
+.i-visit { background: linear-gradient(135deg,#F1F8F0,#DCEDDF); }
+.i-cert { background: linear-gradient(135deg,#F1F5FB,#DCE6F1); }
+.i-org { background: linear-gradient(135deg,#FAF4E8,#EFE2C9); }
+.i-guide { background: linear-gradient(135deg,#F8F7E8,#EDEBC9); }
+.i-out { background: linear-gradient(135deg,#F6F5F2,#E8E5DD); }
+.menu .menu-item:last-child { border-bottom: none; }
 </style>

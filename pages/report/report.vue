@@ -10,13 +10,15 @@
 			</view>
 
 			<view class="form-label">{{ mode === 'pin' ? '地图中心坐标已带入' : '自动定位' }}</view>
-			<view class="loc-box" :class="{ pin: mode === 'pin' }">
-				<text class="loc-ic">{{ mode === 'pin' ? '🎯' : '📍' }}</text>
+			<view class="loc-box" :class="{ pin: mode === 'pin' }" @click="relocate">
+				<image class="loc-ic-img" :src="mode === 'pin' ? '/static/icons/target.svg' : '/static/icons/pin.svg'" mode="aspectFit"></image>
 				<view class="grow">
-					<view class="loc-t">{{ mode === 'pin' ? '地图中心坐标' : '已获取位置' }}</view>
-					<view class="muted">{{ mode === 'pin' ? '经度 120.210 · 纬度 30.208（模拟）' : '杭州市滨江区 · 文一路 128 号' }}</view>
+					<view class="loc-t">{{ locTitle }}</view>
+					<view v-if="locText" class="muted">{{ locText }}</view>
+					<view v-else-if="state.locState === 'locating'" class="muted">正在获取定位…</view>
+					<view v-else class="muted">{{ state.locMsg || '未获取到定位' }}，点击重试</view>
 				</view>
-				<text class="tag b">{{ mode === 'pin' ? '定点' : '自动' }}</text>
+				<text class="tag b">{{ mode === 'pin' ? '定点' : (state.locState === 'ok' ? '自动' : '待定位') }}</text>
 			</view>
 
 			<block v-if="mode !== 'quick'">
@@ -48,8 +50,9 @@
 </template>
 
 <script>
-import { state, toast } from '@/store/index.js'
+import { state, toast, locateMe } from '@/store/index.js'
 import { createPoint } from '@/utils/api.js'
+import { toMapPercent } from '@/utils/location.js'
 export default {
 	data() {
 		return {
@@ -58,10 +61,29 @@ export default {
 			form: { type: '猫', health: '受伤', level: '紧急', desc: '' }
 		}
 	},
+	computed: {
+		locTitle() { return this.mode === 'pin' ? '地图中心坐标' : '当前位置' },
+		locText() {
+			if (!this.state.lat) return ''
+			const label = this.state.city || '桂林市'
+			const coord = this.state.lng.toFixed(4) + ', ' + this.state.lat.toFixed(4)
+			const acc = this.state.locAccuracy ? ' ±' + Math.round(this.state.locAccuracy) + 'm' : ''
+			return label + ' · ' + coord + acc
+		}
+	},
 	onLoad(options) {
 		if (options.mode) this.mode = options.mode
+		if (this.state.locState !== 'ok') this.relocate(false)
 	},
 	methods: {
+		async relocate(showTip = true) {
+			try {
+				const r = await locateMe(true)
+				if (showTip) toast('已重新定位：' + r.label)
+			} catch (e) {
+				if (showTip) toast(e.message || '定位失败')
+			}
+		},
 		async submit() {
 			if (this.submitting) return
 			if (!this.form.desc.trim()) {
@@ -71,11 +93,14 @@ export default {
 			this.submitting = true
 			// 速报默认按最高紧急等级处理
 			const urgent = this.mode === 'quick' || this.form.level === '紧急'
+			// 真实经纬度 → 地图百分比，没定位就落在桂林城区中间
+			const pos = this.state.lat
+				? toMapPercent(this.state.lat, this.state.lng)
+				: { x: 50, y: 50 }
 			try {
 				await createPoint({
-					// 假地图用百分比坐标，先随机落点，接真实地图后换成经纬度
-					x: 12 + Math.floor(Math.random() * 76),
-					y: 16 + Math.floor(Math.random() * 62),
+					x: pos.x,
+					y: pos.y,
 					emoji: urgent ? '🚨' : '🥣',
 					color: urgent ? '#E8604C' : '#F59331',
 					type: urgent ? '紧急求助' : '固定投喂点',
@@ -106,6 +131,7 @@ export default {
 .loc-box { display: flex; align-items: center; gap: 16rpx; background: var(--y-soft); border: 1rpx solid var(--y-line); border-radius: 14rpx; padding: 20rpx; }
 .loc-box.pin { background: #EAF2FC; border-color: #CFE0F5; }
 .loc-ic { font-size: 36rpx; }
+.loc-ic-img { width: 40rpx; height: 40rpx; flex: 0 0 auto; }
 .loc-t { font-size: 24rpx; font-weight: 700; }
 .notice { display: flex; align-items: center; gap: 12rpx; background: var(--y-soft); border-radius: 14rpx; padding: 18rpx; font-size: 24rpx; color: #8A6A12; }
 </style>
