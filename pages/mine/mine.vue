@@ -88,12 +88,15 @@ export default {
 				title: '退出登录',
 				content: '确定要退出当前账号吗？',
 				success: (r) => {
-					if (r.confirm) {
-						logout()
-						this.applyCount = 0
-						this.reportCount = 0
-						toast('已退出登录')
-					}
+				if (r.confirm) {
+					logout()
+					this.applyCount = 0
+					this.reportCount = 0
+					toast('已退出登录')
+					setTimeout(() => {
+						uni.reLaunch({ url: '/pages/login/login' })
+					}, 400)
+				}
 				}
 			})
 		}

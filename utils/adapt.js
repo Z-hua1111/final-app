@@ -20,6 +20,7 @@ export function toAnimal(row) {
 		name: row.name,
 		emoji: row.emoji,
 		bg: row.bg,
+		cover: row.cover || '',
 		type: row.species,
 		age: row.age,
 		gender: row.gender,

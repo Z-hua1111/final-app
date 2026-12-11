@@ -71,9 +71,13 @@ export default {
 			}
 		},
 		doAdminLogin() {
+			if (this.account.trim() !== 'admin' || this.pwd.trim() !== '123456') {
+				toast('管理员账号或密码错误')
+				return
+			}
 			state.loggedIn = true
 			state.role = 'admin'
-			uni.reLaunch({ url: '/pages/home/home' })
+			uni.reLaunch({ url: '/pages/admin/admin' })
 		},
 		toast
 	}

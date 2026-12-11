@@ -7,7 +7,7 @@ import { fetchAnimals, fetchPoints, fetchArticles, fetchCourses, fetchMyFavorite
 
 /* ============ 动物档案 ============ */
 export const animals = [
-	{ id: 'a1', name: '小橘', emoji: '🐱', bg: 'linear-gradient(135deg,#FFE0A3,#FFC966)', type: '猫', age: '3个月', gender: '公', fur: '橘白', temper: '亲人活泼', status: '待领养', loc: '滨江区 · 文一路社区', finder: '志愿者 阿琳', found: '2026-11-12', org: '星栖社区救助站', desc: '车棚下发现，右后腿轻微擦伤，已就医处理，由志愿者临时寄养，性格亲人适合家庭领养。',
+	{ id: 'a1', name: '小橘', emoji: '🐱', cover: '/static/pets/a1.jpg', bg: 'linear-gradient(135deg,#FFE0A3,#FFC966)', type: '猫', age: '3个月', gender: '公', fur: '橘白', temper: '亲人活泼', status: '待领养', loc: '滨江区 · 文一路社区', finder: '志愿者 阿琳', found: '2026-11-12', org: '星栖社区救助站', desc: '车棚下发现，右后腿轻微擦伤，已就医处理，由志愿者临时寄养，性格亲人适合家庭领养。',
 		timeline: [
 			{ d: '11-12', t: '发现上报', x: '居民王女士在车棚下发现，一键紧急速报，自动定位。' },
 			{ d: '11-12', t: '志愿者接单', x: '志愿者阿琳接单，建立数字档案，初步检查轻微擦伤。' },
@@ -15,14 +15,14 @@ export const animals = [
 			{ d: '11-18', t: '疫苗驱虫', x: '完成首针猫三联与体内外驱虫。' },
 			{ d: '11-23', t: '上架领养', x: '伤愈，状态更新为待领养。' }
 		] },
-	{ id: 'a2', name: '豆豆', emoji: '🐶', bg: 'linear-gradient(135deg,#F5E6C8,#DCC49A)', type: '狗', age: '1岁', gender: '母', fur: '浅棕', temper: '温顺', status: '医疗中', loc: '西湖区 · 高校南门', finder: '高校爱宠社', found: '2026-11-20', org: '高校爱宠社团', desc: '前爪受伤正在住院观察，暂不开放领养，已发起笼子与狗粮物资求助。',
+	{ id: 'a2', name: '豆豆', emoji: '🐶', cover: '/static/pets/a2.jpg', bg: 'linear-gradient(135deg,#F5E6C8,#DCC49A)', type: '狗', age: '1岁', gender: '母', fur: '浅棕', temper: '温顺', status: '医疗中', loc: '西湖区 · 高校南门', finder: '高校爱宠社', found: '2026-11-20', org: '高校爱宠社团', desc: '前爪受伤正在住院观察，暂不开放领养，已发起笼子与狗粮物资求助。',
 		timeline: [
 			{ d: '11-20', t: '定点上报', x: '地图定点上报，标记紧急等级高。' },
 			{ d: '11-20', t: '接单转运', x: '志愿者接送至合作医院。' },
 			{ d: '11-21', t: '就医记录', x: '前爪骨裂打石膏，预计四周恢复。' },
 			{ d: '11-25', t: '物资求助', x: '发起笼子与狗粮缺口，已收到 3 份捐赠。' }
 		] },
-	{ id: 'a3', name: '芝麻', emoji: '🐈‍⬛', bg: 'linear-gradient(135deg,#D8D2C6,#AFA79A)', type: '猫', age: '2岁', gender: '公', fur: '黑色', temper: '慢热', status: 'TNR 完成', loc: '滨江区 · 垃圾站旁', finder: '志愿者 老陈', found: '2026-10-08', org: '星栖社区救助站', desc: '固定投喂点常驻猫，已完成 TNR 剪耳标记，术后恢复良好，已原址放归。',
+	{ id: 'a3', name: '芝麻', emoji: '🐈‍⬛', cover: '/static/pets/a3.jpg', bg: 'linear-gradient(135deg,#D8D2C6,#AFA79A)', type: '猫', age: '2岁', gender: '公', fur: '黑色', temper: '慢热', status: 'TNR 完成', loc: '滨江区 · 垃圾站旁', finder: '志愿者 老陈', found: '2026-10-08', org: '星栖社区救助站', desc: '固定投喂点常驻猫，已完成 TNR 剪耳标记，术后恢复良好，已原址放归。',
 		timeline: [
 			{ d: '10-08', t: '发现上报', x: '投喂点巡查上报，标记 TNR 待抓捕。' },
 			{ d: '10-11', t: '诱捕成功', x: '诱捕笼安全捕获，转运医院。' },
@@ -30,14 +30,14 @@ export const animals = [
 			{ d: '10-16', t: '术后静养', x: '观察恢复良好。' },
 			{ d: '10-20', t: '放归', x: '原址放归，持续投喂观察。' }
 		] },
-	{ id: 'a4', name: '团子', emoji: '🐰', bg: 'linear-gradient(135deg,#F6E3E8,#E7BFCB)', type: '其他', age: '6个月', gender: '母', fur: '白色', temper: '安静', status: '待领养', loc: '拱墅区 · 运河社区', finder: '居民 李女士', found: '2026-11-24', org: '星栖社区救助站', desc: '从弃养纸箱中救出，健康状态良好，已完成基础体检与驱虫。',
+	{ id: 'a4', name: '团子', emoji: '🐰', cover: '/static/pets/a4.png', bg: 'linear-gradient(135deg,#F6E3E8,#E7BFCB)', type: '其他', age: '6个月', gender: '母', fur: '白色', temper: '安静', status: '待领养', loc: '拱墅区 · 运河社区', finder: '居民 李女士', found: '2026-11-24', org: '星栖社区救助站', desc: '从弃养纸箱中救出，健康状态良好，已完成基础体检与驱虫。',
 		timeline: [
 			{ d: '11-24', t: '紧急上报', x: '垃圾桶旁发现被遗弃幼兔。' },
 			{ d: '11-24', t: '接单救助', x: '志愿者接单带回寄养。' },
 			{ d: '11-25', t: '基础体检', x: '体检健康，完成驱虫。' },
 			{ d: '11-26', t: '上架领养', x: '档案录入完成，开放申请。' }
 		] },
-	{ id: 'a5', name: '大黄', emoji: '🐕', bg: 'linear-gradient(135deg,#F9E2B6,#E8C373)', type: '狗', age: '4岁', gender: '公', fur: '土黄', temper: '稳重', status: '放归', loc: '滨江区 · 江边绿地', finder: '救助站', found: '2026-09-15', org: '星栖社区救助站', desc: '长期流浪，完成 TNR 后原址放归，由固定投喂点持续照看。',
+	{ id: 'a5', name: '大黄', emoji: '🐕', cover: '/static/pets/a5-v2.jpg', bg: 'linear-gradient(135deg,#F9E2B6,#E8C373)', type: '狗', age: '4岁', gender: '公', fur: '土黄', temper: '稳重', status: '放归', loc: '滨江区 · 江边绿地', finder: '救助站', found: '2026-09-15', org: '星栖社区救助站', desc: '长期流浪，完成 TNR 后原址放归，由固定投喂点持续照看。',
 		timeline: [
 			{ d: '09-15', t: '救助站接收', x: '人流大区域转运观察。' },
 			{ d: '09-22', t: 'TNR 绝育', x: '绝育 + 剪耳标记。' },

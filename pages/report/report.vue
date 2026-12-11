@@ -41,7 +41,7 @@
 		<view v-if="mode === 'quick'" class="pad"><view class="notice"><text class="tag y">提示</text><text class="grow">速报自动标记为高紧急等级，提交后志愿者优先接单</text></view></view>
 
 		<view class="pad">
-			<button class="btn y block" @click="submit">提交上报</button>
+			<button class="btn y block" :disabled="submitting" @click="submit">{{ submitting ? '提交中…' : '提交上报' }}</button>
 			<view class="muted center" style="margin-top:16rpx">提交后地图同步显示点位，附近志愿者接单</view>
 		</view>
 	</view>
@@ -64,8 +64,8 @@ export default {
 	methods: {
 		async submit() {
 			if (this.submitting) return
-			if (this.mode !== 'quick' && !this.form.desc.trim()) {
-				toast('请填一句现场描述')
+			if (!this.form.desc.trim()) {
+				toast('提交失败：请填写现场描述')
 				return
 			}
 			this.submitting = true

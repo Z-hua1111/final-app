@@ -2,10 +2,13 @@
 	<view class="page">
 		<view class="card photo-card">
 			<view class="photo-swipe" :style="{ background: a.bg }">
-				<text class="big-emoji">{{ photos[photoIdx] }}</text>
-				<text class="idx">{{ photoIdx + 1 }} / {{ photos.length }}</text>
-				<text class="nav prev" @click="photoIdx = (photoIdx + photos.length - 1) % photos.length">‹</text>
-				<text class="nav next" @click="photoIdx = (photoIdx + 1) % photos.length">›</text>
+				<image v-if="a.cover" class="big-photo" :src="a.cover" mode="aspectFill"></image>
+				<text v-else class="big-emoji">{{ photos[photoIdx] }}</text>
+				<block v-if="!a.cover">
+					<text class="idx">{{ photoIdx + 1 }} / {{ photos.length }}</text>
+					<text class="nav prev" @click="photoIdx = (photoIdx + photos.length - 1) % photos.length">‹</text>
+					<text class="nav next" @click="photoIdx = (photoIdx + 1) % photos.length">›</text>
+				</block>
 			</view>
 			<view class="info">
 				<view class="row">
@@ -32,7 +35,10 @@
 		</view>
 
 		<view class="bottom-bar">
-			<view class="fav" @click="toggleFav">{{ isFav ? '💖 已收藏' : '🤍 收藏' }}</view>
+			<view class="fav" :class="{ on: isFav }" @click="toggleFav">
+				<view class="fav-ic" v-html="isFav ? HEART_ON : HEART_OFF"></view>
+				<text>{{ isFav ? '已收藏' : '收藏' }}</text>
+			</view>
 			<button class="btn y" @click="primaryAction">{{ primaryText }}</button>
 		</view>
 		<view style="height:120rpx"></view>
@@ -42,9 +48,11 @@
 <script>
 import { state, findAnimal, toast } from '@/store/index.js'
 import { addFavorite, removeFavorite } from '@/utils/api.js'
+const HEART_OFF = '<svg viewBox="0 0 24 24" width="20" height="20" style="stroke:#958B79;fill:none;stroke-width:2;stroke-linejoin:round"><path d="M12 21s-8-4.8-8-10a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 11c0 5.2-8 10-8 10z"/></svg>'
+const HEART_ON = '<svg viewBox="0 0 24 24" width="20" height="20" style="stroke:#E8604C;fill:#E8604C;stroke-width:2;stroke-linejoin:round"><path d="M12 21s-8-4.8-8-10a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 11c0 5.2-8 10-8 10z"/></svg>'
 export default {
 	data() {
-		return { state, a: {}, photoIdx: 0, photos: ['🐱', '🐾', '🩹', '📋'] }
+		return { state, a: {}, photoIdx: 0, photos: ['🐱', '🐾', '🩹', '📋'], HEART_OFF, HEART_ON }
 	},
 	onLoad(options) {
 		this.a = findAnimal(options.id)
@@ -97,8 +105,9 @@ export default {
 
 <style scoped>
 .photo-card { padding: 0; overflow: hidden; }
-.photo-swipe { height: 420rpx; display: flex; align-items: center; justify-content: center; position: relative; }
+.photo-swipe { height: 420rpx; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
 .big-emoji { font-size: 180rpx; }
+.big-photo { width: 100%; height: 100%; }
 .idx { position: absolute; right: 20rpx; bottom: 20rpx; background: rgba(0,0,0,.4); color: #FFF; font-size: 22rpx; padding: 6rpx 16rpx; border-radius: 999rpx; }
 .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 56rpx; height: 56rpx; line-height: 52rpx; text-align: center; background: rgba(255,255,255,.8); border-radius: 50%; font-size: 36rpx; }
 .prev { left: 16rpx; } .next { right: 16rpx; }
@@ -112,6 +121,7 @@ h2 { font-size: 36rpx; margin: 0; }
 .tl-dot { width: 20rpx; height: 20rpx; border-radius: 50%; background: var(--y); margin-top: 8rpx; flex: 0 0 auto; z-index: 2; }
 .tx { font-size: 24rpx; line-height: 1.6; margin-top: 6rpx; }
 .bottom-bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 20rpx; padding: 16rpx 28rpx; background: #FFF; border-top: 1rpx solid var(--line); z-index: 50; }
-.fav { font-size: 26rpx; color: var(--muted); white-space: nowrap; }
+.fav { font-size: 26rpx; color: #958B79; white-space: nowrap; display: flex; align-items: center; gap: 8rpx; }
+.fav-ic { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; }
 .bottom-bar .btn { flex: 1; }
 </style>
