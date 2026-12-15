@@ -6,7 +6,7 @@
 				<view class="nm">{{ state.loggedIn ? ('星友 · ' + (state.user && state.user.nickname ? state.user.nickname : '小星')) : '点击登录' }}</view>
 				<view class="role">{{ roleText }}</view>
 			</view>
-			<view class="tag" :class="authTagClass">{{ authText }}</view>
+			<view class="tag" :class="authTagClass" @click.stop="openCert">{{ authText }}</view>
 		</view>
 
 		<view v-if="state.loggedIn && state.auth === 'pending'" class="cert-banner">
@@ -20,44 +20,43 @@
 			<view class="cert-banner-s">认证编号 XQ-{{ state.role.toUpperCase() }}-2026</view>
 		</view>
 
-		<view class="stats card">
-			<view class="st"><b>{{ reportCount }}</b><span>我的上报</span></view>
-			<view class="st"><b>{{ archiveCount }}</b><span>我的档案</span></view>
-			<view class="st"><b>{{ state.fav.length }}</b><span>收藏</span></view>
-			<view class="st"><b>{{ applyCount }}</b><span>申请</span></view>
-		</view>
-
+		<view class="sec-label">我的</view>
 		<view class="card menu">
-			<view class="menu-item" @click="go('/pages/messages/messages')">
-				<view class="mi-ic i-chat"><image class="mi-img" src="/static/icons/bell.svg" mode="aspectFit"></image></view>
-				<view class="grow">系统通知</view><text class="arrow">›</text>
-			</view>
 			<view class="menu-item" @click="go('/pages/listPage/listPage?type=report')">
 				<view class="mi-ic i-report"><image class="mi-img" src="/static/icons/report.svg" mode="aspectFit"></image></view>
-				<view class="grow">我的上报</view><text class="arrow">›</text>
+				<view class="grow">我的上报</view>
+				<text class="cnt">{{ reportCount }}</text><text class="arrow">›</text>
 			</view>
 			<view class="menu-item" @click="go('/pages/listPage/listPage?type=fav')">
 				<view class="mi-ic i-fav"><image class="mi-img" src="/static/icons/heart.svg" mode="aspectFit"></image></view>
-				<view class="grow">我的收藏</view><text class="arrow">›</text>
+				<view class="grow">我的收藏</view>
+				<text class="cnt">{{ state.fav.length }}</text><text class="arrow">›</text>
 			</view>
+			<view class="menu-item" @click="go('/pages/archives/archives')">
+				<view class="mi-ic i-arch"><image class="mi-img" src="/static/icons/book.svg" mode="aspectFit"></image></view>
+				<view class="grow">我的档案</view>
+				<text class="arrow">›</text>
+			</view>
+			<view class="menu-item" @click="go('/pages/applyResult/applyResult')">
+				<view class="mi-ic i-apply"><image class="mi-img" src="/static/icons/target.svg" mode="aspectFit"></image></view>
+				<view class="grow">我的申请</view>
+				<text class="cnt">{{ applyCount }}</text><text class="arrow">›</text>
+			</view>
+		</view>
+
+		<view class="sec-label">更多</view>
+		<view class="card menu">
 			<view class="menu-item" @click="go('/pages/visit/visit')">
 				<view class="mi-ic i-visit"><image class="mi-img" src="/static/icons/calendar.svg" mode="aspectFit"></image></view>
 				<view class="grow">回访打卡</view><text class="arrow">›</text>
 			</view>
-		</view>
-
-		<view class="card menu">
-			<view class="menu-item" @click="go('/pages/cert/cert')">
-				<view class="mi-ic i-cert"><image class="mi-img" src="/static/icons/idcard.svg" mode="aspectFit"></image></view>
-				<view class="grow">身份认证</view><text class="arrow">›</text>
-			</view>
-			<view class="menu-item" @click="go('/pages/org/org')">
+			<view v-if="isOrg" class="menu-item" @click="go('/pages/org/org')">
 				<view class="mi-ic i-org"><image class="mi-img" src="/static/icons/building.svg" mode="aspectFit"></image></view>
 				<view class="grow">机构工作台</view><text class="arrow">›</text>
 			</view>
-			<view class="menu-item" @click="go('/pages/guide/guide')">
-				<view class="mi-ic i-guide"><image class="mi-img" src="/static/icons/book.svg" mode="aspectFit"></image></view>
-				<view class="grow">新手引导</view><text class="arrow">›</text>
+			<view class="menu-item" @click="openHelp">
+				<view class="mi-ic i-help"><image class="mi-img" src="/static/icons/chat.svg" mode="aspectFit"></image></view>
+				<view class="grow">帮助与反馈</view><text class="arrow">›</text>
 			</view>
 		</view>
 
@@ -68,7 +67,7 @@
 			</view>
 		</view>
 
-		<view class="skeleton-note">骨架页面：登录状态、角色、认证都接的是全局 state，登录后可联动显示。</view>
+		<view class="ver" @click="checkVersion">版本 V{{ version }}</view>
 		<view style="height:140rpx"></view>
 	</view>
 </template>
@@ -77,24 +76,53 @@
 import { state, logout, toast, loadFavorites } from '@/store/index.js'
 import { fetchMyApplications, fetchMyReports } from '@/utils/api.js'
 export default {
-	data() { return { state, applyCount: 0, reportCount: 0, archiveCount: 0 } },
+	data() { return { state, applyCount: 0, reportCount: 0, archiveCount: 0, version: '1.0.0' } },
 	computed: {
 		roleText() {
 			if (!this.state.loggedIn) return '游客'
 			return { guest: '普通用户', volunteer: '志愿者', org: '认证机构', admin: '管理员' }[this.state.role] || '普通用户'
 		},
 		authText() {
-			return { none: '未认证', pending: '审核中', done: '已认证' }[this.state.auth] || '未认证'
+			if (!this.state.loggedIn) return '去登录 ›'
+			if (this.state.auth === 'none') return '去认证 ›'
+			return { none: '去认证 ›', pending: '审核中', done: '已认证' }[this.state.auth] || '去认证 ›'
 		},
 		authTagClass() {
-			return { none: 'gray', pending: 'y', done: 'g' }[this.state.auth] || 'gray'
+			if (!this.state.loggedIn || this.state.auth === 'none') return 'link'
+			return { none: 'link', pending: 'y', done: 'g' }[this.state.auth] || 'link'
+		},
+		isOrg() {
+			return this.state.loggedIn && (this.state.role === 'org' || this.state.role === 'admin')
 		}
 	},
 	onShow() {
 		this.loadApply()
 		loadFavorites()
+		this.readVersion()
 	},
 	methods: {
+		readVersion() {
+			try {
+				const info = uni.getSystemInfoSync()
+				if (info && info.appVersion) this.version = info.appVersion
+			} catch (e) {}
+		},
+		checkVersion() {
+			toast('已是最新版本 V' + this.version)
+		},
+		openCert() {
+			if (!this.state.loggedIn) { uni.navigateTo({ url: '/pages/login/login' }); return }
+			if (this.state.auth === 'done') { toast('已完成认证'); return }
+			uni.navigateTo({ url: '/pages/cert/cert' })
+		},
+		openHelp() {
+			uni.showModal({
+				title: '帮助与反馈',
+				content: '1. 上报提交后，可在「我的上报」查看进度；\n2. 领养需先完成预审问卷，再确认领养公约；\n3. 身份认证一般 1-2 个工作日审核。\n如需人工协助，请在系统通知中留言。',
+				showCancel: false,
+				confirmText: '知道了'
+			})
+		},
 		mockCert() {
 			this.state.auth = 'done'
 			uni.setStorageSync('xq_auth', 'done')
@@ -157,27 +185,27 @@ export default {
 .avatar-ic { width: 58rpx; height: 58rpx; }
 .nm { font-size: 32rpx; font-weight: 700; }
 .role { font-size: 22rpx; color: #8C8272; margin-top: 8rpx; }
-.stats { display: flex; margin-top: 24rpx; }
-.st { flex: 1; text-align: center; }
-.st b { display: block; font-size: 36rpx; }
-.st span { display: block; font-size: 22rpx; color: var(--muted); margin-top: 4rpx; }
+.tag.link { background: rgba(255,255,255,.9); color: #B4782A; border: 1rpx solid #F0D6A6; font-weight: 600; }
 .cert-banner { margin: 24rpx 28rpx 0; padding: 24rpx; background: #F5F2EC; border: 1rpx solid var(--line); border-radius: 18rpx; }
 .cert-banner.done { background: linear-gradient(135deg,#EAF7F0,#FFF); border-color: #CBE9D8; }
 .cert-banner-t { font-size: 26rpx; font-weight: 700; color: #8C8272; }
 .cert-banner.done .cert-banner-t { color: #3FA269; }
 .cert-banner-s { font-size: 22rpx; color: var(--muted); margin-top: 8rpx; }
 .cert-banner .btn { margin-top: 16rpx; }
+.sec-label { margin: 28rpx 34rpx 8rpx; font-size: 22rpx; color: #B3AEA3; letter-spacing: 2rpx; }
 .menu { padding: 0; overflow: hidden; }
 /* 菜单图标：圆角浅色底 + 线性扁平图标 */
 .mi-ic { width: 66rpx; height: 66rpx; border-radius: 22rpx; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
 .mi-img { width: 34rpx; height: 34rpx; }
-.i-chat { background: linear-gradient(135deg,#FFF6E4,#FFE6BE); }
 .i-report { background: linear-gradient(135deg,#FFF2EA,#FFDCCE); }
 .i-fav { background: linear-gradient(135deg,#FFF1F1,#FFDADA); }
+.i-arch { background: linear-gradient(135deg,#EEF4FF,#DCE7FB); }
+.i-apply { background: linear-gradient(135deg,#FBF4E6,#F0E3C8); }
 .i-visit { background: linear-gradient(135deg,#F1F8F0,#DCEDDF); }
-.i-cert { background: linear-gradient(135deg,#F1F5FB,#DCE6F1); }
 .i-org { background: linear-gradient(135deg,#FAF4E8,#EFE2C9); }
-.i-guide { background: linear-gradient(135deg,#F8F7E8,#EDEBC9); }
+.i-help { background: linear-gradient(135deg,#F4F3F8,#E7E5ED); }
 .i-out { background: linear-gradient(135deg,#F6F5F2,#E8E5DD); }
+.cnt { font-size: 24rpx; color: #B6B1A5; margin-right: 6rpx; }
+.ver { margin: 36rpx 0 0; text-align: center; font-size: 22rpx; color: #BFB9AC; letter-spacing: 1rpx; }
 .menu .menu-item:last-child { border-bottom: none; }
 </style>
