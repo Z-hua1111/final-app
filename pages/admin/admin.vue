@@ -12,7 +12,7 @@
 		</view>
 
 		<view class="tabs">
-			<text v-for="t in tabs" :key="t.k" class="tab" :class="{ on: tab === t.k }" @click="tab = t.k">{{ t.t }}</text>
+			<text v-for="t in tabs" :key="t.k" class="tab" :class="{ on: tab === t.k }" @click="switchTab(t.k)">{{ t.t }}</text>
 		</view>
 
 		<block v-if="tab === 'data'">
@@ -54,6 +54,18 @@
 			</view>
 		</block>
 
+		<block v-if="tab === 'service'">
+			<view class="sec">用户咨询会话 · 客服身份 999</view>
+			<view v-if="serviceList.length === 0" class="card muted">还没有用户咨询。用户登录后点「我的 → 在线消息 → 星栖客服」发消息，这里会实时出现。</view>
+			<view v-for="c in serviceList" :key="c.peerId" class="card svc-card" @click="openServiceChat(c)">
+				<view class="row">
+					<view class="avatar">{{ (c.peerName || '用').slice(0,1) }}</view>
+					<view class="grow"><b>{{ c.peerName }}</b><view class="muted">{{ c.lastContent }}</view></view>
+					<view v-if="c.unread > 0" class="badge">{{ c.unread }}</view>
+				</view>
+			</view>
+		</block>
+
 		<block v-if="tab === 'log'">
 			<view class="card" v-for="l in logs" :key="l.id">
 				<b>{{ l.t }}</b><view class="muted">{{ l.d }} · {{ l.time }}</view>
@@ -67,11 +79,20 @@
 
 <script>
 import { toast, logout } from '@/store/index.js'
+import { conversations, onChatMessage, SERVICE_ID } from '@/utils/chat.js'
 export default {
+	onShow() {
+		if (this.tab === 'service') this.loadService()
+		this.off = onChatMessage(() => { if (this.tab === 'service') this.loadService() })
+	},
+	onHide() { if (this.off) { this.off(); this.off = null } },
+	onUnload() { if (this.off) { this.off(); this.off = null } },
 	data() {
 		return {
 			tab: 'data',
-			tabs: [{k:'data',t:'概览'},{k:'user',t:'用户'},{k:'audit',t:'审核'},{k:'content',t:'内容'},{k:'log',t:'日志'}],
+			tabs: [{k:'data',t:'概览'},{k:'user',t:'用户'},{k:'audit',t:'审核'},{k:'content',t:'内容'},{k:'service',t:'客服消息'},{k:'log',t:'日志'}],
+			serviceList: [],
+			off: null,
 			users: [
 				{ id: 1, nick: '演示用户', phone: '138****0001', role: '普通用户' },
 				{ id: 2, nick: '星栖社区救助站', phone: '138****0002', role: '救助站' },
@@ -95,6 +116,16 @@ export default {
 		}
 	},
 	methods: {
+		loadService() {
+			conversations(SERVICE_ID).then(rows => { this.serviceList = rows || [] }).catch(() => { this.serviceList = [] })
+		},
+		switchTab(k) {
+			this.tab = k
+			if (k === 'service') this.loadService()
+		},
+		openServiceChat(c) {
+			uni.navigateTo({ url: '/pages/chat/chat?peerId=' + c.peerId + '&peerName=' + encodeURIComponent(c.peerName || '用户') + '&kind=service' })
+		},
 		approve(a) { a.done = true; toast('已通过：' + a.title) },
 		reject(a) { a.done = true; toast('已驳回：' + a.title) },
 		offline(c) { toast('已下架：' + c.title) },
@@ -128,6 +159,8 @@ h2 { font-size: 32rpx; font-weight: 700; }
 .btn { font-size: 24rpx; padding: 12rpx 22rpx; border-radius: 12rpx; text-align: center; }
 .btn.y { background: #FFC531; color: #5A3D00; font-weight: 700; }
 .btn.ghost { background: #fff; color: #8A7B5C; border: 1rpx solid #FFE2A0; }
+.svc-card { cursor: pointer; }
+.badge { min-width: 36rpx; height: 36rpx; padding: 0 8rpx; border-radius: 999rpx; background: #E8604C; color: #fff; font-size: 20rpx; display: flex; align-items: center; justify-content: center; }
 .block { width: 100%; }
 .pad { margin: 24rpx 28rpx; }
 </style>

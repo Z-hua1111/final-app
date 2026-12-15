@@ -6,14 +6,31 @@
 			<view class="form-label">证明材料</view><view class="upload" @click="upload">＋ 上传证明材料</view>
 			<view class="form-label">说明</view><textarea v-model="form.desc" placeholder="简要说明你的救助经历或机构情况" />
 		</view>
-		<view class="pad"><button class="btn y block" @click="submit">提交认证</button></view>
+		<view class="pad">
+			<button class="btn y block" @click="submit">提交认证</button>
+			<button v-if="state.auth === 'pending'" class="btn ghost block" style="margin-top:16rpx" @click="mockCert">模拟审核通过（演示）</button>
+		</view>
 	</view>
 </template>
 <script>
 import { state, toast } from '@/store/index.js'
 export default { data() { return { type: 'volunteer', form: { name: '', phone: '', desc: '' } } }, onLoad(o) { this.type = o.type || 'volunteer' }, methods: {
 	upload() { toast('选择图片（演示）') },
-	submit() { state.auth = 'pending'; state.role = this.type === 'org' ? 'org' : 'volunteer'; toast('认证已提交，等待审核'); setTimeout(() => uni.navigateBack(), 800) }
+	submit() {
+		state.auth = 'pending'
+		state.role = this.type === 'org' ? 'org' : 'volunteer'
+		uni.setStorageSync('xq_auth', 'pending')
+		uni.setStorageSync('xq_role', state.role)
+		toast('认证已提交，等待审核')
+		setTimeout(() => uni.navigateBack(), 800)
+	},
+	mockCert() {
+		state.auth = 'done'
+		uni.setStorageSync('xq_auth', 'done')
+		uni.setStorageSync('xq_role', state.role)
+		toast('认证通过，专属功能已解锁')
+		setTimeout(() => uni.navigateBack(), 800)
+	}
 } }
 </script>
 <style scoped>

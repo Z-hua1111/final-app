@@ -1,6 +1,5 @@
 <template>
 	<view class="page adopt-page">
-		<view class="status-hold"></view>
 		<view class="head">
 			<h2>🐾 待领养</h2>
 			<p class="muted">给它们一个家，从认识开始</p>
@@ -47,7 +46,6 @@ export default {
 </script>
 
 <style scoped>
-.status-hold { height: 60rpx; background: #EEE6D6; }
 .head { padding: 12rpx 28rpx 0; }
 .head h2 { font-size: 40rpx; margin: 0; }
 .filter { display: flex; gap: 16rpx; padding: 24rpx 28rpx; }

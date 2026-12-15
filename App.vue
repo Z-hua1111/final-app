@@ -1,11 +1,14 @@
 <script>
-	import { syncStore, restoreLogin } from '@/store/index.js'
+	import { syncStore, restoreLogin, state } from '@/store/index.js'
+	import { connectChat } from '@/utils/chat.js'
 
 	export default {
 		onLaunch: function() {
 			console.log('星栖 App Launch')
 			// 先恢复上次登录状态，再拉取数据
 			restoreLogin()
+			// 登录后立即建立聊天长连接，两台设备之间可实时收发消息
+			if (state.user && state.user.id) connectChat(state.user.id)
 			// 启动时尝试从后端拉取数据，失败则自动沿用本地演示数据，界面不受影响
 			syncStore()
 		},

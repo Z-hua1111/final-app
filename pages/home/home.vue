@@ -8,9 +8,15 @@
 					<text class="loc-txt" :class="{ loading: state.locState === 'locating' }">{{ cityText }}</text>
 					<text class="caret">▾</text>
 				</view>
-				<view class="bell" @click="go('/pages/messages/messages')">
-					<image class="i-bell" src="/static/icons/bell.svg" mode="aspectFit"></image>
-					<i v-if="state.msgUnread > 0"></i>
+				<view class="hero-actions">
+					<view class="bell" @click="go('/pages/chatList/chatList')">
+						<image class="i-bell" src="/static/icons/chat.svg" mode="aspectFit"></image>
+						<i></i>
+					</view>
+					<view class="bell" @click="go('/pages/messages/messages')">
+						<image class="i-bell" src="/static/icons/bell.svg" mode="aspectFit"></image>
+						<i v-if="state.msgUnread > 0"></i>
+					</view>
 				</view>
 			</view>
 			<h2 class="hello">你好，星友</h2>
@@ -32,12 +38,19 @@
 			</view>
 		</view>
 
-		<!-- 公告轮播 -->
-		<view class="carousel" @click="nextNotice">
-			<text class="tag y">公告 {{ state.noticeIdx + 1 }}/{{ notices.length }}</text>
-			<view class="ct">{{ notice.t }}</view>
-			<view class="cd">{{ notice.d }}</view>
-			<view class="dots"><i v-for="(n, i) in notices" :key="i" :class="{ on: i === state.noticeIdx }"></i></view>
+		<!-- 公告轮播（可左右滑动 + 自动播放），标题样式与「紧急求助」一致 -->
+		<view class="sec-h notice-sec">
+			<h2>公告</h2>
+			<text class="more">{{ noticeIdx + 1 }}/{{ notices.length }}</text>
+		</view>
+		<view class="carousel">
+			<swiper class="notice-swiper" :current="noticeIdx" @change="onNoticeChange" :autoplay="true" :interval="4000" :duration="400" :circular="true">
+				<swiper-item v-for="(n, i) in notices" :key="i">
+					<view class="ct">{{ n.t }}</view>
+					<view class="cd">{{ n.d }}</view>
+				</swiper-item>
+			</swiper>
+			<view class="dots"><i v-for="(n, i) in notices" :key="i" :class="{ on: i === noticeIdx }"></i></view>
 		</view>
 
 		<!-- 紧急求助 -->
@@ -100,6 +113,7 @@ export default {
 		return {
 			state,
 			notices,
+			noticeIdx: 0,
 			animals: animals.slice(),
 			keyword: '',
 			picker: false,
@@ -112,7 +126,6 @@ export default {
 		}
 	},
 	computed: {
-		notice() { return this.notices[this.state.noticeIdx] },
 		urgent() { return [this.animals[1], this.animals[0]] },
 		adoptable() { return this.animals.filter(a => a.status === '待领养') },
 		cityText() {
@@ -179,7 +192,7 @@ export default {
 		},
 		go(url) { uni.navigateTo({ url }) },
 		switchTo(url) { uni.switchTab({ url }) },
-		nextNotice() { this.state.noticeIdx = (this.state.noticeIdx + 1) % this.notices.length },
+		onNoticeChange(e) { this.noticeIdx = e.detail.current },
 		search() {
 				const kw = (this.keyword || '').trim()
 				if (!kw) { uni.showToast({ title: '输入要搜索的内容', icon: 'none' }); return }
@@ -197,6 +210,7 @@ export default {
 .loc-txt { line-height: 1.2; }
 .i-pin { width: 28rpx; height: 28rpx; flex: 0 0 auto; }
 .caret { font-size: 18rpx; color: #8C8272; }
+.hero-actions { display: flex; align-items: center; gap: 18rpx; }
 .bell { width: 44rpx; height: 44rpx; position: relative; display: flex; align-items: center; justify-content: center; }
 .i-bell { width: 38rpx; height: 38rpx; }
 .bell i { position: absolute; right: 2rpx; top: 2rpx; width: 14rpx; height: 14rpx; background: var(--red); border-radius: 50%; }
@@ -211,10 +225,12 @@ export default {
 .q .chip { display: flex; width: 76rpx; height: 76rpx; border-radius: 22rpx; align-items: center; justify-content: center; margin: 0 auto 4rpx; background: transparent; }
 .q .chip-img { width: 76rpx; height: 76rpx; border-radius: 22rpx; }
 .q span { display: block; font-size: 22rpx; margin-top: 8rpx; }
-.carousel { margin: 24rpx 28rpx 0; background: var(--y-soft); border: 1rpx solid var(--y-line); border-radius: 18rpx; padding: 20rpx 24rpx; }
-.ct { font-size: 26rpx; font-weight: 700; margin-top: 12rpx; }
-.cd { font-size: 22rpx; color: #8C8272; margin-top: 6rpx; line-height: 1.5; }
-.dots { display: flex; gap: 8rpx; margin-top: 14rpx; }
+.notice-sec { margin-bottom: 12rpx; }
+.carousel { margin: 0 28rpx; background: var(--y-soft); border: 1rpx solid var(--y-line); border-radius: 18rpx; padding: 20rpx 24rpx 16rpx; }
+.notice-swiper { height: 118rpx; }
+.ct { font-size: 26rpx; font-weight: 700; margin-top: 4rpx; }
+.cd { font-size: 22rpx; color: #8C8272; margin-top: 8rpx; line-height: 1.5; }
+.dots { display: flex; justify-content: center; gap: 8rpx; margin-top: 4rpx; }
 .dots i { width: 12rpx; height: 12rpx; border-radius: 50%; background: #E7C878; }
 .dots i.on { background: var(--y2); width: 28rpx; border-radius: 6rpx; }
 .hscroll { white-space: nowrap; padding: 0 28rpx; }

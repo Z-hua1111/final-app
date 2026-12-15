@@ -68,6 +68,9 @@
 		{ "path": "pages/certForm/certForm", "style": { "navigationBarTitleText": "认证申请" } },
 		{ "path": "pages/org/org", "style": { "navigationBarTitleText": "机构工作台" } },
 		{ "path": "pages/messages/messages", "style": { "navigationBarTitleText": "消息中心" } },
+		{ "path": "pages/chatList/chatList", "style": { "navigationBarTitleText": "在线消息" } },
+		{ "path": "pages/chat/chat", "style": { "navigationBarTitleText": "聊天" } },
+		{ "path": "pages/contact/contact", "style": { "navigationBarTitleText": "选择联系人" } },
 		{ "path": "pages/admin/admin", "style": { "navigationBarTitleText": "平台管理" } },
 		{ "path": "pages/listPage/listPage", "style": { "navigationBarTitleText": "列表" } },
 		{ "path": "pages/search/search", "style": { "navigationBarTitleText": "搜索" } }

@@ -1,6 +1,5 @@
 <template>
 	<view class="page map-page">
-		<view class="status-hold"></view>
 		<view class="mapbox">
 			<view class="grid"></view>
 			<view class="road mr1"></view>
@@ -127,7 +126,6 @@ export default {
 </script>
 
 <style scoped>
-.status-hold { height: 60rpx; background: #EEE6D6; }
 .map-page { padding-bottom: 0; }
 .mapbox { position: relative; height: 760rpx; margin: 0; overflow: hidden; background: #EFEADF; }
 .grid { position: absolute; inset: 0; background-image: linear-gradient(#E4DCCB 1rpx, transparent 1rpx), linear-gradient(90deg,#E4DCCB 1rpx, transparent 1rpx); background-size: 80rpx 80rpx; }

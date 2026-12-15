@@ -6,7 +6,18 @@
 				<view class="nm">{{ state.loggedIn ? ('星友 · ' + (state.user && state.user.nickname ? state.user.nickname : '小星')) : '点击登录' }}</view>
 				<view class="role">{{ roleText }}</view>
 			</view>
-			<view class="tag y">{{ state.auth === 'none' ? '未认证' : '已认证' }}</view>
+			<view class="tag" :class="authTagClass">{{ authText }}</view>
+		</view>
+
+		<view v-if="state.loggedIn && state.auth === 'pending'" class="cert-banner">
+			<view class="cert-banner-t">认证审核中…</view>
+			<view class="cert-banner-s">我们会在 1-2 个工作日完成审核</view>
+			<button class="btn ghost sm" @click="mockCert">模拟审核通过</button>
+		</view>
+
+		<view v-if="state.loggedIn && state.auth === 'done'" class="cert-banner done">
+			<view class="cert-banner-t">已认证 · {{ roleText }}</view>
+			<view class="cert-banner-s">认证编号 XQ-{{ state.role.toUpperCase() }}-2026</view>
 		</view>
 
 		<view class="stats card">
@@ -18,8 +29,8 @@
 
 		<view class="card menu">
 			<view class="menu-item" @click="go('/pages/messages/messages')">
-				<view class="mi-ic i-chat"><image class="mi-img" src="/static/icons/chat.svg" mode="aspectFit"></image></view>
-				<view class="grow">消息中心</view><text class="arrow">›</text>
+				<view class="mi-ic i-chat"><image class="mi-img" src="/static/icons/bell.svg" mode="aspectFit"></image></view>
+				<view class="grow">系统通知</view><text class="arrow">›</text>
 			</view>
 			<view class="menu-item" @click="go('/pages/listPage/listPage?type=report')">
 				<view class="mi-ic i-report"><image class="mi-img" src="/static/icons/report.svg" mode="aspectFit"></image></view>
@@ -71,6 +82,12 @@ export default {
 		roleText() {
 			if (!this.state.loggedIn) return '游客'
 			return { guest: '普通用户', volunteer: '志愿者', org: '认证机构', admin: '管理员' }[this.state.role] || '普通用户'
+		},
+		authText() {
+			return { none: '未认证', pending: '审核中', done: '已认证' }[this.state.auth] || '未认证'
+		},
+		authTagClass() {
+			return { none: 'gray', pending: 'y', done: 'g' }[this.state.auth] || 'gray'
 		}
 	},
 	onShow() {
@@ -78,6 +95,12 @@ export default {
 		loadFavorites()
 	},
 	methods: {
+		mockCert() {
+			this.state.auth = 'done'
+			uni.setStorageSync('xq_auth', 'done')
+			uni.setStorageSync('xq_role', this.state.role)
+			toast('认证通过，专属功能已解锁')
+		},
 		go(url) {
 			if (!this.state.loggedIn) { uni.navigateTo({ url: '/pages/login/login' }); return }
 			uni.navigateTo({ url })
@@ -138,6 +161,12 @@ export default {
 .st { flex: 1; text-align: center; }
 .st b { display: block; font-size: 36rpx; }
 .st span { display: block; font-size: 22rpx; color: var(--muted); margin-top: 4rpx; }
+.cert-banner { margin: 24rpx 28rpx 0; padding: 24rpx; background: #F5F2EC; border: 1rpx solid var(--line); border-radius: 18rpx; }
+.cert-banner.done { background: linear-gradient(135deg,#EAF7F0,#FFF); border-color: #CBE9D8; }
+.cert-banner-t { font-size: 26rpx; font-weight: 700; color: #8C8272; }
+.cert-banner.done .cert-banner-t { color: #3FA269; }
+.cert-banner-s { font-size: 22rpx; color: var(--muted); margin-top: 8rpx; }
+.cert-banner .btn { margin-top: 16rpx; }
 .menu { padding: 0; overflow: hidden; }
 /* 菜单图标：圆角浅色底 + 线性扁平图标 */
 .mi-ic { width: 66rpx; height: 66rpx; border-radius: 22rpx; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }

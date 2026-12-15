@@ -309,6 +309,8 @@ export function logout() {
 	try {
 		uni.removeStorageSync('xq_user')
 		uni.removeStorageSync('xq_token')
+		uni.removeStorageSync('xq_auth')
+		uni.removeStorageSync('xq_role')
 	} catch (e) {}
 }
 
@@ -321,7 +323,10 @@ export function restoreLogin() {
 			state.user = user
 			state.token = token || ''
 			state.loggedIn = true
-			state.role = user.role === 1 ? 'org' : 'guest'
+			const savedRole = uni.getStorageSync('xq_role')
+			const savedAuth = uni.getStorageSync('xq_auth')
+			state.role = savedRole || (user.role === 1 ? 'org' : 'guest')
+			state.auth = savedAuth || 'none'
 			loadFavorites()
 		}
 	} catch (e) {
