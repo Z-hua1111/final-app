@@ -66,6 +66,7 @@
 
 	/* ============ 按钮 ============ */
 	.btn { display: inline-flex; align-items: center; justify-content: center; height: 80rpx;
+		line-height: 1; padding: 0; box-sizing: border-box;
 		border-radius: 999rpx; font-size: 28rpx; font-weight: 700; border: none; }
 	.btn.y { background: var(--y); color: #3A2E10; }
 	.btn.ghost { background: #FFF; color: var(--text); border: 1rpx solid var(--line); }

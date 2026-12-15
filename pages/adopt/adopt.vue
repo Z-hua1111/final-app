@@ -11,7 +11,6 @@
 			<animal-card v-for="a in filtered" :key="a.id" :animal="a" @click="go('/pages/animal/animal?id=' + a.id)" />
 		</view>
 		<view v-if="filtered.length === 0" class="empty muted">该分类暂无待领养动物</view>
-		<view class="skeleton-note">骨架页面：筛选类型已接好，后续可在这里加「网格/列表切换」和排序。</view>
 		<view style="height:140rpx"></view>
 	</view>
 </template>
