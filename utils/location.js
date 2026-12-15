@@ -1,13 +1,10 @@
 /**
- * 真实定位工具（桂林）
+ * 真实定位工具（全国市/区县级逆地址解析）
  * - 取坐标：H5 走浏览器 geolocation，App / 小程序走 uni.getLocation
- * - 逆地址解析：默认用桂林 17 个区县中心点就近匹配（离线可用、无需 key）
- *   如果填了 TENCENT_KEY，会额外拿到街道级地址（H5 走 JSONP 绕开跨域）
+ * - 逆地址解析：优先在线（BigDataCloud 免 key 逆地理编码，能定位到全国任意区县），
+ *   网络不可用时自动回退到内置的全国区县中心点离线表，断网也能显示到区县级
  */
-
-// 腾讯位置服务 key（可选）。填了才能拿到「XX 路 XX 号」级别的地址。
-// 申请地址：https://lbs.qq.com/dev/console/key/manage
-export const TENCENT_KEY = ''
+import chinaDivisions from './china-divisions.js'
 
 /** 桂林市 17 个区县中心点（gcj02） */
 export const GUILIN_DISTRICTS = [
@@ -205,18 +202,166 @@ export function nearestCity(lat, lng) {
 	return best
 }
 
+/** 全国区县中心点（首次用到时才展开，避免启动时做无谓计算） */
+let divisionPoints = null
+function getDivisionPoints() {
+	if (divisionPoints) return divisionPoints
+	const points = []
+	chinaDivisions.forEach((row) => {
+		const [city, district, lng, lat] = row
+		if (typeof lng !== 'number' || typeof lat !== 'number') return
+		points.push({ city, district, lng, lat, cos: Math.cos(lat * Math.PI / 180) })
+	})
+	divisionPoints = points
+	return points
+}
+
+/** 全国范围内最近的区县（用等距圆柱投影近似，够区县级判定用） */
+export function nearestDivision(lat, lng) {
+	let best = null
+	let bestD = Infinity
+	const points = getDivisionPoints()
+	for (let i = 0; i < points.length; i++) {
+		const p = points[i]
+		const dx = (p.lng - lng) * p.cos
+		const dy = p.lat - lat
+		const d = dx * dx + dy * dy
+		if (d < bestD) { bestD = d; best = p }
+	}
+	if (!best) return null
+	return {
+		city: best.city,
+		district: best.district,
+		label: best.city + best.district,
+		lat: best.lat,
+		lng: best.lng,
+		km: Math.sqrt(bestD) * 111.32
+	}
+}
+
 /**
- * 逆地址解析：坐标 → 「桂林市七星区」
- * 只依赖离线表，不联网，所以断网也能出结果
+ * 离线逆地址解析：坐标 → 「市 + 区县」
+ * 只依赖内置表，不联网，断网也能出结果（位置按最近的区县中心点判断）
  */
 export function resolveAddress(lat, lng) {
+	const near = nearestDivision(lat, lng)
+	if (near && near.label) {
+		return {
+			label: near.label,
+			city: near.city,
+			district: near.district,
+			inService: near.city === '桂林市',
+			km: near.km,
+			source: 'offline'
+		}
+	}
+	// 兜底：内置表异常时用原来的桂林/主要城市逻辑
 	const d = nearestDistrict(lat, lng)
-	// 落在桂林辖区内（区县中心 60km 内）就报区县，否则用最近城市兜底
 	if (d && d.km <= 60) {
-		return { label: '桂林市' + d.name, city: '桂林市', district: d.name, inService: true, km: d.km }
+		return { label: '桂林市' + d.name, city: '桂林市', district: d.name, inService: true, km: d.km, source: 'offline' }
 	}
 	const c = nearestCity(lat, lng)
-	return { label: c.name, city: c.name, district: '', inService: c.name === '桂林市', km: c.km }
+	return { label: c.name, city: c.name, district: '', inService: c.name === '桂林市', km: c.km, source: 'offline' }
+}
+
+/** 把 BigDataCloud 返回的行政层级整理成「市 + 区县」，只精确到区县级 */
+function parseBigDataCloud(j) {
+	if (!j || !j.countryCode) return null
+	if (j.countryCode !== 'CN') {
+		const city = String(j.city || '').trim()
+		const loc = String(j.locality || '').trim()
+		const label = city && loc && loc !== city ? city + loc : (city || loc)
+		return label ? { label, city: city || loc, district: '', inService: false, source: 'online' } : null
+	}
+
+	const admins = (j.localityInfo && j.localityInfo.administrative) || []
+	let province = ''
+	let city = ''
+	let district = ''
+	admins.forEach((a) => {
+		if (!a || !a.name || a.name === '中华人民共和国') return
+		const code = String(a.chinaAdminCode || '').replace(/\s+/g, '')
+		if (code.length === 2) { if (!province) province = a.name }
+		else if (code.length === 4) { if (!city) city = a.name }
+		else if (code.length === 6) {
+			if (code.slice(2) === '0000') { if (!province) province = a.name }
+			else if (code.slice(4) === '00') { if (!city) city = a.name }
+			else if (!district) district = a.name
+		}
+		// 9 位及以上是街道/镇，不展示
+	})
+
+	const rawCity = String(j.city || '').trim()
+	const rawLoc = String(j.locality || '').trim()
+	const isTown = /(街道|镇|乡|苏木)$/.test(rawLoc)
+	// 特别行政区没有行政代码，直接取 locality（如 油尖旺区）；镇/街道不要
+	if (!district && rawLoc && !isTown && rawLoc !== rawCity && rawLoc !== province) district = rawLoc
+	if (!city) {
+		if (province === '北京市' || province === '天津市' || province === '上海市' || province === '重庆市') city = province
+		else if (rawCity && rawCity !== district) city = rawCity
+	}
+
+	const label = (city + district) || district || city || rawCity || province || rawLoc
+	if (!label) return null
+	return {
+		label,
+		city: city || province,
+		district,
+		inService: city === '桂林市',
+		source: 'online'
+	}
+}
+
+/** 在线逆地址解析：BigDataCloud（免 key、支持跨域），4 秒超时 */
+async function onlineReverseGeocode(lat, lng) {
+	const url = 'https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' +
+		encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lng) + '&localityLanguage=zh-Hans'
+
+	// #ifdef H5
+	if (typeof fetch !== 'function') throw new Error('当前环境不支持在线逆地理编码')
+	const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null
+	const timer = ctrl ? setTimeout(() => ctrl.abort(), 4000) : null
+	try {
+		const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined)
+		if (!res.ok) throw new Error('逆地理编码请求失败：' + res.status)
+		const addr = parseBigDataCloud(await res.json())
+		if (!addr) throw new Error('未解析到区县地址')
+		return addr
+	} finally {
+		if (timer) clearTimeout(timer)
+	}
+	// #endif
+
+	// #ifndef H5
+	return new Promise((resolve, reject) => {
+		uni.request({
+			url,
+			method: 'GET',
+			timeout: 4000,
+			success: (res) => {
+				try {
+					const addr = parseBigDataCloud(res.data)
+					if (addr) resolve(addr)
+					else reject(new Error('未解析到区县地址'))
+				} catch (e) {
+					reject(e)
+				}
+			},
+			fail: (err) => reject(new Error((err && err.errMsg) || '逆地理编码失败'))
+		})
+	})
+	// #endif
+}
+
+/** 逆地址解析主入口：在线优先，失败自动回退离线表 */
+export async function reverseGeocode(lat, lng) {
+	try {
+		const online = await onlineReverseGeocode(lat, lng)
+		if (online && online.label) return { ...online, lat, lng }
+	} catch (e) {
+		// 网络不通、被限流或返回异常时静默回退
+	}
+	return { ...resolveAddress(lat, lng), lat, lng }
 }
 
 /** 真实坐标 → 假地图上的百分比坐标（超出桂林范围时贴边，保证点位不丢） */
@@ -263,10 +408,47 @@ export async function locate(options = {}) {
 	if (cache && !options.force) return { ...cache, fromCache: true }
 
 	const coords = await getCoords(options)
-	const addr = resolveAddress(coords.lat, coords.lng)
+	const addr = await reverseGeocode(coords.lat, coords.lng)
 	const result = { lat: coords.lat, lng: coords.lng, accuracy: coords.accuracy, ...addr, fromCache: false }
 	writeCache(result)
 	return result
+}
+
+/**
+ * 监听位置变化（目前 H5 走 geolocation.watchPosition）
+ * 回调配节：位移超过 300m 且距上次上报 60s 以上才触发，避免原地抖动反复解析
+ * @returns {Function} 取消监听
+ */
+export function startPositionWatch(onMove) {
+	// #ifdef H5
+	if (typeof navigator === 'undefined' || !navigator.geolocation) return () => {}
+	let lastLat = null
+	let lastLng = null
+	let lastAt = 0
+	const id = navigator.geolocation.watchPosition(
+		(pos) => {
+			try {
+				const g = wgs84ToGcj02(pos.coords.latitude, pos.coords.longitude)
+				const now = Date.now()
+				if (lastLat !== null) {
+					const moved = distanceKm(lastLat, lastLng, g.lat, g.lng)
+					if (moved < 0.3 && now - lastAt < 60000) return
+				}
+				lastLat = g.lat
+				lastLng = g.lng
+				lastAt = now
+				onMove({ lat: g.lat, lng: g.lng, accuracy: pos.coords.accuracy })
+			} catch (e) { /* 忽略单次坐标异常 */ }
+		},
+		() => {},
+		{ enableHighAccuracy: true, maximumAge: 30000, timeout: 30000 }
+	)
+	return () => { try { navigator.geolocation.clearWatch(id) } catch (e) { /* 忽略 */ } }
+	// #endif
+
+	// #ifndef H5
+	return () => {}
+	// #endif
 }
 
 /** 手动选区域用 */

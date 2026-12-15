@@ -5,7 +5,7 @@
 
 import { reactive } from 'vue'
 import { fetchAnimals, fetchPoints, fetchArticles, fetchCourses, fetchMyFavorites } from '@/utils/api.js'
-import { locate } from '@/utils/location.js'
+import { locate, reverseGeocode, writeCache, distanceKm, startPositionWatch } from '@/utils/location.js'
 
 /* ============ 动物档案 ============ */
 export const animals = [
@@ -135,14 +135,15 @@ export const state = reactive({
 	auth: 'none',
 	user: null,     // 登录用户 { id, phone, nickname, avatar, role }
 	token: '',      // 登录令牌
-	city: '桂林市七星区',    // 定位结果；未拿到 GPS 时先按桂林市七星区显示
+	city: '',               // 定位结果（市+区县，如「桂林市灵川县」）；未定位前为空
 	locState: 'idle',        // idle | locating | ok | fail
 	locLabel: '',            // 完整地址文案
 	locMsg: '',              // 定位失败原因 / 精度提示
+	locAt: 0,                // 最近一次成功定位的时间戳
 	lat: null,
 	lng: null,
 	locAccuracy: null,
-	town: '七星区',           // 区县名
+	town: '',                // 区县名
 	msgUnread: messages.filter((m) => !m.read).length, // 未读消息数，首页铃铛红点用
 	fav: [],
 	noticeIdx: 0,
@@ -176,6 +177,23 @@ export function toast(msg) {
 
 /* ============ 定位 ============ */
 let locatingPromise = null
+let watchStarted = false
+let watchBusy = false
+let watchLast = null
+let watchLastAt = 0
+
+/** 把一次定位结果写入全局 state */
+function applyLocResult(r, keepAt) {
+	state.lat = r.lat
+	state.lng = r.lng
+	state.locAccuracy = r.accuracy || state.locAccuracy || null
+	state.city = r.label || state.city || ''
+	state.town = r.district || ''
+	state.locLabel = r.label || state.city || ''
+	state.locState = 'ok'
+	if (!keepAt) state.locAt = Date.now()
+	state.locMsg = r.inService ? '' : '当前位置不在桂林服务范围内'
+}
 
 /**
  * 真实定位，结果写入全局 state
@@ -187,25 +205,56 @@ export function locateMe(force = false) {
 	state.locMsg = ''
 	locatingPromise = locate({ force })
 		.then((r) => {
-			state.lat = r.lat
-			state.lng = r.lng
-			state.locAccuracy = r.accuracy || null
-			state.city = r.label || '桂林市'
-			state.town = r.district || ''
-			state.locLabel = r.label
-			state.locState = 'ok'
-			state.locMsg = r.inService ? '' : '当前位置不在桂林服务范围内'
+			applyLocResult(r)
 			return r
 		})
 		.catch((e) => {
-			state.locState = 'fail'
 			state.locMsg = e.message || '定位失败'
-			// 拿不到真实坐标就按默认辖区显示，别让界面空着
-			if (!state.city) { state.city = '桂林市七星区'; state.town = '七星区' }
+			if (state.locAt > 0) {
+				// 之前定位成功过：临时失败保留旧位置，界面不闪回默认值
+				state.locState = 'ok'
+			} else {
+				state.locState = 'fail'
+				state.city = state.city || '桂林市'
+				state.town = ''
+			}
 			throw e
 		})
 		.finally(() => { locatingPromise = null })
 	return locatingPromise
+}
+
+/**
+ * 监听移动：位置发生明显变化时自动重新解析区县并更新显示（如 七星区 → 灵川县）
+ * 多次调用只会启动一次监听
+ */
+export function startLocateWatch() {
+	if (watchStarted) return
+	watchStarted = true
+	if (state.lat) watchLast = { lat: state.lat, lng: state.lng }
+	startPositionWatch(async (pos) => {
+		if (watchBusy) return
+		const moved = watchLast ? distanceKm(watchLast.lat, watchLast.lng, pos.lat, pos.lng) : 0
+		if (watchLast && moved < 0.3) return
+		const now = Date.now()
+		// 持续移动时限流：10 秒内且位移未超过 2km 先不重复解析
+		if (now - watchLastAt < 10000 && moved < 2) return
+		watchBusy = true
+		watchLastAt = now
+		try {
+			const addr = await reverseGeocode(pos.lat, pos.lng)
+			watchLast = { lat: pos.lat, lng: pos.lng }
+			if (!addr || !addr.label) return
+			const changed = addr.label !== state.city
+			applyLocResult({ ...addr, lat: pos.lat, lng: pos.lng, accuracy: pos.accuracy })
+			writeCache({ ...addr, lat: pos.lat, lng: pos.lng, accuracy: pos.accuracy, fromCache: false })
+			if (changed) console.log('[定位] 位置已自动更新：', addr.label)
+		} catch (e) {
+			console.warn('[定位] 自动更新失败：', e.message)
+		} finally {
+			watchBusy = false
+		}
+	})
 }
 
 /** 手动选定的区域（用户拒绝授权时的兜底） */

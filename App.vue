@@ -97,4 +97,18 @@
 	/* ============ 骨架页提示 ============ */
 	.skeleton-note { margin: 20rpx 28rpx; padding: 20rpx 24rpx; background: var(--y-soft);
 		border: 1rpx dashed var(--y-line); border-radius: 16rpx; font-size: 24rpx; color: #8A6A12; line-height: 1.7; }
+
+	/* ============ 底部导航栏（H5） ============ */
+	/* #ifdef H5 */
+	/* 保持原始高度，只补一层柔和上投影；隐藏默认细边线 */
+	uni-tabbar .uni-tabbar {
+		border-top: none !important;
+		background-color: #FFFFFF !important;
+		box-shadow: 0 -6px 20px rgba(74, 58, 30, 0.12) !important;
+	}
+	uni-tabbar .uni-tabbar-border {
+		display: none !important;
+		background: transparent !important;
+	}
+	/* #endif */
 </style>
