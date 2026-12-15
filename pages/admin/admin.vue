@@ -5,7 +5,7 @@
 				<view class="logo">⚙️</view>
 				<view class="grow">
 					<h2>星栖 · 平台管理</h2>
-					<view class="sub">管理员工作台 · 数据来自演示样例</view>
+					<view class="sub">管理员工作台 · 上报建档 / 点位关联</view>
 				</view>
 				<text class="tag y">已登录</text>
 			</view>
@@ -18,16 +18,16 @@
 		<block v-if="tab === 'data'">
 			<view class="sec">运营概览</view>
 			<view class="stats">
-				<view class="stat"><b>5</b><span>在册动物</span></view>
-				<view class="stat"><b>6</b><span>地图点位</span></view>
-				<view class="stat"><b>5</b><span>物资信息</span></view>
-				<view class="stat"><b>2</b><span>注册用户</span></view>
+				<view class="stat"><b>{{ stats.animals }}</b><span>在册动物</span></view>
+				<view class="stat"><b>{{ stats.points }}</b><span>地图点位</span></view>
+				<view class="stat"><b>{{ stats.pending }}</b><span>待建档</span></view>
+				<view class="stat"><b>{{ stats.linked }}</b><span>已挂档案</span></view>
 			</view>
 			<view class="card">
 				<view class="sec">待办事项</view>
-				<view class="todo"><text>📮 待审核上报</text><b>2</b></view>
-				<view class="todo"><text>📄 待审核领养申请</text><b>1</b></view>
-				<view class="todo"><text>📚 待审核科普内容</text><b>0</b></view>
+				<view class="todo" @click="switchTab('audit')"><text>📮 待建档上报</text><b>{{ stats.pending }}</b></view>
+				<view class="todo"><text>🔗 上报点位未关联档案</text><b>{{ stats.pending }}</b></view>
+				<view class="todo"><text>📄 待审核领养申请</text><b>0</b></view>
 			</view>
 		</block>
 
@@ -38,11 +38,36 @@
 		</block>
 
 		<block v-if="tab === 'audit'">
-			<view class="card" v-for="a in audits" :key="a.id">
-				<view class="row"><view class="avatar">{{ a.ic }}</view><view class="grow"><b>{{ a.title }}</b><view class="muted">{{ a.desc }}</view></view><text class="tag" :class="a.done ? 'g' : 'y'">{{ a.done ? '已处理' : '待审核' }}</text></view>
-				<view class="btns" v-if="!a.done">
-					<text class="btn ghost" @click="reject(a)">驳回</text>
-					<text class="btn y" @click="approve(a)">通过</text>
+			<view class="sec">待建档上报（{{ pendingList.length }}）</view>
+			<view v-if="pendingList.length === 0" class="card muted">没有待处理的上报。新上报会出现在这里。</view>
+			<view v-for="p in pendingList" :key="p.id" class="card">
+				<view class="row">
+					<view class="avatar">{{ p.emoji }}</view>
+					<view class="grow">
+						<b>{{ p.title }}</b>
+						<view class="muted">{{ p.desc }}</view>
+						<view class="meta">
+							<text class="tag y">{{ p.type }}</text>
+							<text class="muted2">{{ p.contact }}</text>
+						</view>
+					</view>
+				</view>
+				<view class="btns">
+					<text class="btn ghost" @click="reject(p)">驳回</text>
+					<text class="btn ghost" @click="openPick(p)">关联已有</text>
+					<text class="btn y" @click="openCreate(p)">建档</text>
+				</view>
+			</view>
+
+			<view class="sec" v-if="doneList.length">已建档上报（{{ doneList.length }}）</view>
+			<view v-for="p in doneList" :key="p.id" class="card done">
+				<view class="row">
+					<view class="avatar">{{ p.emoji }}</view>
+					<view class="grow">
+						<b>{{ p.title }}</b>
+						<view class="muted">已关联档案 · {{ animalName(p) }}</view>
+					</view>
+					<text class="tag g">完成</text>
 				</view>
 			</view>
 		</block>
@@ -74,15 +99,72 @@
 
 		<view class="pad"><button class="btn ghost block" @click="out">退出管理</button></view>
 		<view style="height:60rpx"></view>
+
+		<!-- 建档抽屉 -->
+		<view v-if="showCreate" class="mask" @click="showCreate = false"></view>
+		<view v-if="showCreate" class="sheet">
+			<view class="sheet-h">
+				<b>为这条上报建档案</b>
+				<text class="close" @click="showCreate = false">×</text>
+			</view>
+			<view class="from-line">来源上报：{{ current && current.title }} · {{ current && current.type }}</view>
+
+			<view class="field">
+				<text class="lab">名字</text>
+				<input class="ipt" v-model="form.name" placeholder="如：小橘" />
+			</view>
+			<view class="field">
+				<text class="lab">物种</text>
+				<view class="chips">
+					<text v-for="s in speciesList" :key="s" class="chip" :class="{ on: form.species === s }" @click="form.species = s">{{ s }}</text>
+				</view>
+			</view>
+			<view class="field">
+				<text class="lab">状态</text>
+				<view class="chips">
+					<text v-for="s in statusList" :key="s.v" class="chip" :class="{ on: form.status === s.v }" @click="form.status = s.v">{{ s.t }}</text>
+				</view>
+			</view>
+			<view class="field">
+				<text class="lab">所在位置</text>
+				<input class="ipt" v-model="form.loc" placeholder="如：叠彩区 七星路" />
+			</view>
+			<view class="field">
+				<text class="lab">发现人</text>
+				<input class="ipt" v-model="form.finder" placeholder="上报人昵称" />
+			</view>
+			<view class="field col">
+				<text class="lab">简介</text>
+				<textarea class="ta" v-model="form.intro" placeholder="现场情况、伤情、后续处理" />
+			</view>
+			<text class="btn y block" @click="save">{{ saving ? '保存中…' : '保存并关联到地图点位' }}</text>
+		</view>
+
+		<!-- 关联已有档案 -->
+		<view v-if="showPick" class="mask" @click="showPick = false"></view>
+		<view v-if="showPick" class="sheet">
+			<view class="sheet-h">
+				<b>选择已有档案</b>
+				<text class="close" @click="showPick = false">×</text>
+			</view>
+			<view class="from-line">关联后点这条上报，会直接打开选中动物的档案页</view>
+			<view v-for="a in animalsList" :key="a.id" class="pick-row" @click="pickAnimal(a)">
+				<view class="avatar">{{ a.emoji }}</view>
+				<view class="grow"><b>{{ a.name }}</b><view class="muted">{{ a.species }} · {{ a.status }} · {{ a.loc }}</view></view>
+				<text class="arrow">›</text>
+			</view>
+		</view>
 	</view>
 </template>
 
 <script>
 import { toast, logout } from '@/store/index.js'
 import { conversations, onChatMessage, SERVICE_ID } from '@/utils/chat.js'
+import { fetchReportedPoints, fetchAnimals, fetchPoints, createAnimal, bindPointAnimal, removePoint } from '@/utils/api.js'
 export default {
 	onShow() {
 		if (this.tab === 'service') this.loadService()
+		this.loadAudit()
 		this.off = onChatMessage(() => { if (this.tab === 'service') this.loadService() })
 	},
 	onHide() { if (this.off) { this.off(); this.off = null } },
@@ -93,15 +175,20 @@ export default {
 			tabs: [{k:'data',t:'概览'},{k:'user',t:'用户'},{k:'audit',t:'审核'},{k:'content',t:'内容'},{k:'service',t:'客服消息'},{k:'log',t:'日志'}],
 			serviceList: [],
 			off: null,
+			stats: { animals: 0, points: 0, pending: 0, linked: 0 },
+			reported: [],
+			animalsList: [],
+			showCreate: false,
+			showPick: false,
+			current: null,
+			saving: false,
+			speciesList: ['猫', '狗', '其他'],
+			statusList: [{ v: 0, t: '待领养' }, { v: 1, t: '医疗中' }, { v: 2, t: 'TNR完成' }, { v: 3, t: '放归' }, { v: 4, t: '已领养' }],
+			form: { name: '', species: '猫', status: 0, loc: '', finder: '', intro: '' },
 			users: [
 				{ id: 1, nick: '演示用户', phone: '138****0001', role: '普通用户' },
 				{ id: 2, nick: '星栖社区救助站', phone: '138****0002', role: '救助站' },
 				{ id: 3, nick: '志愿者 阿琳', phone: '139****2210', role: '志愿者' }
-			],
-			audits: [
-				{ id: 1, ic: '📮', title: '受伤橘猫上报', desc: '七星区 · 七星路 · 紧急求助', done: false },
-				{ id: 2, ic: '📄', title: '小橘 · 领养申请', desc: '申请人：张三 · 预审通过', done: false },
-				{ id: 3, ic: '📦', title: '猫粮 10kg 捐赠', desc: '居民李女士 · 待对接', done: true }
 			],
 			contents: [
 				{ id: 1, ic: '📚', title: '盲目投喂的公共危害', desc: '科普文章 · 已发布' },
@@ -115,19 +202,123 @@ export default {
 			]
 		}
 	},
+	computed: {
+		pendingList() {
+			return this.reported.filter(p => !p.animalId)
+		},
+		doneList() {
+			return this.reported.filter(p => p.animalId)
+		}
+	},
 	methods: {
+		async loadAudit() {
+			try {
+				const [reports, animals, points] = await Promise.all([fetchReportedPoints(), fetchAnimals(), fetchPoints()])
+				this.reported = reports
+				this.animalsList = animals
+				this.stats = {
+					animals: animals.length,
+					points: points.length,
+					pending: reports.filter(p => !p.animalId).length,
+					linked: reports.filter(p => p.animalId).length
+				}
+			} catch (e) {
+				console.warn('[管理台] 读取上报失败：', e.message)
+				toast('读取上报失败，检查后端是否启动')
+			}
+		},
+		animalName(p) {
+			const a = this.animalsList.find(x => x.id === p.animal)
+			return a ? a.name : '#' + p.animalId
+		},
+		openCreate(p) {
+			this.current = p
+			const guess = ['猫', '狗'].includes(String(p.title).split(' · ')[0]) ? String(p.title).split(' · ')[0] : '其他'
+			this.form = {
+				name: '',
+				species: guess,
+				status: 0,
+				loc: p.contact ? '' : '',
+				finder: p.contact && p.contact.indexOf('匿名') < 0 ? p.contact : '',
+				intro: p.desc || ''
+			}
+			this.showCreate = true
+		},
+		async save() {
+			if (!this.form.name.trim()) {
+				toast('先给这只动物起个名字')
+				return
+			}
+			if (this.saving) return
+			this.saving = true
+			try {
+				const animal = await createAnimal({
+					name: this.form.name.trim(),
+					species: this.form.species,
+					status: this.form.status,
+					loc: this.form.loc.trim(),
+					finder: this.form.finder.trim(),
+					intro: this.form.intro.trim(),
+					found: this.today()
+				})
+				await bindPointAnimal(this.current.rawId, animal.id)
+				this.showCreate = false
+				toast('档案已建好，已挂到这条上报上')
+				await this.loadAudit()
+			} catch (e) {
+				toast('保存失败：' + (e.message || '未知错误'))
+			} finally {
+				this.saving = false
+			}
+		},
+		openPick(p) {
+			this.current = p
+			this.showPick = true
+		},
+		async pickAnimal(a) {
+			try {
+				await bindPointAnimal(this.current.rawId, a.id)
+				this.showPick = false
+				toast('已关联到「' + a.name + '」')
+				await this.loadAudit()
+			} catch (e) {
+				toast('关联失败：' + (e.message || '未知错误'))
+			}
+		},
+		reject(p) {
+			uni.showModal({
+				title: '驳回这条上报？',
+				content: '点位会从地图上删掉，不可恢复。',
+				confirmText: '驳回',
+				success: async (r) => {
+					if (!r.confirm) return
+					try {
+						await removePoint(p.rawId)
+						toast('已驳回')
+						await this.loadAudit()
+					} catch (e) {
+						toast('驳回失败：' + (e.message || '未知错误'))
+					}
+				}
+			})
+		},
+		today() {
+			const d = new Date()
+			const m = ('0' + (d.getMonth() + 1)).slice(-2)
+			const day = ('0' + d.getDate()).slice(-2)
+			return d.getFullYear() + '-' + m + '-' + day
+		},
 		loadService() {
 			conversations(SERVICE_ID).then(rows => { this.serviceList = rows || [] }).catch(() => { this.serviceList = [] })
 		},
 		switchTab(k) {
 			this.tab = k
 			if (k === 'service') this.loadService()
+			if (k === 'audit' || k === 'data') this.loadAudit()
 		},
 		openServiceChat(c) {
 			uni.navigateTo({ url: '/pages/chat/chat?peerId=' + c.peerId + '&peerName=' + encodeURIComponent(c.peerName || '用户') + '&kind=service' })
 		},
-		approve(a) { a.done = true; toast('已通过：' + a.title) },
-		reject(a) { a.done = true; toast('已驳回：' + a.title) },
 		offline(c) { toast('已下架：' + c.title) },
 		out() { logout(); uni.reLaunch({ url: '/pages/login/login' }) }
 	}
@@ -149,18 +340,38 @@ h2 { font-size: 32rpx; font-weight: 700; }
 .stat b { display: block; font-size: 34rpx; color: #8A5F00; }
 .stat span { display: block; font-size: 20rpx; color: #958B79; margin-top: 6rpx; }
 .card { background: #fff; border: 1rpx solid #EFE8DA; border-radius: 18rpx; margin: 14rpx 28rpx; padding: 20rpx; box-shadow: 0 4px 16px rgba(120,90,20,.07); }
+.card.done { opacity: .82; }
 .todo { display: flex; justify-content: space-between; font-size: 24rpx; padding: 14rpx 0; border-bottom: 1rpx dashed #EFE8DA; }
 .todo:last-child { border-bottom: none; }
 .row { display: flex; align-items: center; gap: 16rpx; }
 .grow { flex: 1; min-width: 0; }
 .avatar { width: 64rpx; height: 64rpx; border-radius: 20rpx; background: #FFF6DF; display: flex; align-items: center; justify-content: center; font-size: 30rpx; flex: 0 0 auto; }
 .muted { font-size: 22rpx; color: #958B79; margin-top: 6rpx; }
-.btns { display: flex; gap: 12rpx; margin-top: 16rpx; }
+.muted2 { font-size: 20rpx; color: #A99F8C; }
+.meta { display: flex; align-items: center; gap: 12rpx; margin-top: 8rpx; }
+.btns { display: flex; gap: 12rpx; margin-top: 16rpx; justify-content: flex-end; }
 .btn { font-size: 24rpx; padding: 12rpx 22rpx; border-radius: 12rpx; text-align: center; }
 .btn.y { background: #FFC531; color: #5A3D00; font-weight: 700; }
 .btn.ghost { background: #fff; color: #8A7B5C; border: 1rpx solid #FFE2A0; }
 .svc-card { cursor: pointer; }
 .badge { min-width: 36rpx; height: 36rpx; padding: 0 8rpx; border-radius: 999rpx; background: #E8604C; color: #fff; font-size: 20rpx; display: flex; align-items: center; justify-content: center; }
-.block { width: 100%; }
+.block { width: 100%; display: block; }
 .pad { margin: 24rpx 28rpx; }
+.arrow { color: #C9C0AF; font-size: 30rpx; }
+/* 抽屉 */
+.mask { position: fixed; inset: 0; background: rgba(51,46,38,.42); z-index: 20; }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; background: #fff; border-radius: 28rpx 28rpx 0 0; padding: 26rpx 28rpx 36rpx; max-height: 82vh; overflow-y: auto; }
+.sheet-h { display: flex; align-items: center; justify-content: space-between; font-size: 30rpx; }
+.close { font-size: 40rpx; color: #B9AF9B; line-height: 1; padding: 0 8rpx; }
+.from-line { font-size: 22rpx; color: #958B79; background: #FAF8F3; border-radius: 12rpx; padding: 14rpx 16rpx; margin: 16rpx 0 20rpx; }
+.field { display: flex; align-items: center; gap: 16rpx; margin-bottom: 18rpx; }
+.field.col { display: block; }
+.lab { width: 120rpx; flex: 0 0 auto; font-size: 24rpx; color: #7A7266; margin-bottom: 6rpx; }
+.ipt { flex: 1; min-width: 0; height: 68rpx; background: #FAF8F3; border: 1rpx solid #EFE8DA; border-radius: 12rpx; padding: 0 20rpx; font-size: 24rpx; }
+.chips { display: flex; flex-wrap: wrap; gap: 12rpx; flex: 1; }
+.chip { font-size: 22rpx; padding: 10rpx 22rpx; border-radius: 999rpx; border: 1rpx solid #EFE8DA; color: #7A7266; background: #FDFBF6; }
+.chip.on { background: linear-gradient(135deg,#FFC531,#FFB300); border-color: transparent; color: #4A3A12; font-weight: 700; }
+.ta { width: 100%; height: 150rpx; background: #FAF8F3; border: 1rpx solid #EFE8DA; border-radius: 12rpx; padding: 16rpx 20rpx; font-size: 24rpx; margin-top: 10rpx; }
+.pick-row { display: flex; align-items: center; gap: 16rpx; padding: 18rpx 0; border-bottom: 1rpx solid #F4EEE2; }
+.pick-row:last-child { border-bottom: none; }
 </style>

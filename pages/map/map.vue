@@ -11,9 +11,21 @@
 					<image class="fb-pin" src="/static/icons/pin.svg" mode="aspectFit"></image>{{ addrText }}
 				</text>
 				<view class="fb-right">
-					<text class="fb" @click="filterSheet">筛选 ▾ {{ state.mapFilters.length ? '(' + state.mapFilters.length + ')' : '' }}</text>
-					<text class="fb" @click="state.mapFilters = []">重置</text>
+					<text class="fb" :class="{ on: state.mapFilters.length }" @click="filterOpen = !filterOpen">筛选 ▾ {{ state.mapFilters.length ? '(' + state.mapFilters.length + ')' : '' }}</text>
 				</view>
+			</view>
+			<view v-if="filterOpen" class="fp-mask" @click="filterOpen = false"></view>
+			<view v-if="filterOpen" class="filter-pop">
+				<view class="fp-head">
+					<text class="fp-title">按点位类型筛选</text>
+					<text class="fp-clear" @click="resetFilters">清空</text>
+				</view>
+				<view class="fp-chips">
+					<view v-for="t in types" :key="t" class="fchip" :class="{ on: state.mapFilters.includes(t) }" @click="toggleType(t)">
+						{{ t }}
+					</view>
+				</view>
+				<view class="fp-done" @click="filterOpen = false">完成</view>
 			</view>
 			<view v-if="myPos" class="me" :style="{ left: myPos.x + '%', top: myPos.y + '%' }">
 				<view class="me-ring"></view>
@@ -49,7 +61,7 @@ import { fetchPoints } from '@/utils/api.js'
 import { toMapPercent, percentDistanceKm } from '@/utils/location.js'
 export default {
 	data() {
-		return { state, points: points.slice(), types: ['紧急求助', '固定投喂点', '救助站', 'TNR 待抓捕', '待领养'] }
+		return { state, points: points.slice(), types: ['紧急求助', '固定投喂点', '救助站', 'TNR 待抓捕', '待领养'], filterOpen: false }
 	},
 	computed: {
 		myPos() {
@@ -102,15 +114,15 @@ export default {
 		},
 		go(url) { uni.navigateTo({ url }) },
 		filterSheet() {
-			uni.showActionSheet({
-				itemList: this.types,
-				success: (e) => {
-					const t = this.types[e.tapIndex]
-					const i = this.state.mapFilters.indexOf(t)
-					if (i >= 0) this.state.mapFilters.splice(i, 1)
-					else this.state.mapFilters.push(t)
-				}
-			})
+			this.filterOpen = !this.filterOpen
+		},
+		toggleType(t) {
+			const i = this.state.mapFilters.indexOf(t)
+			if (i >= 0) this.state.mapFilters.splice(i, 1)
+			else this.state.mapFilters.push(t)
+		},
+		resetFilters() {
+			this.state.mapFilters.splice(0, this.state.mapFilters.length)
 		},
 		openPoint(p) {
 			state.selectedPoint = p.id
@@ -139,6 +151,18 @@ export default {
 .fb.addr { display: flex; align-items: center; gap: 6rpx; font-weight: 700; max-width: 360rpx; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .fb-pin { width: 26rpx; height: 26rpx; flex: 0 0 auto; }
 .fb-right { display: flex; gap: 12rpx; }
+/* 筛选按钮有选中项时点亮 */
+.fb.on { background: var(--y); color: #4A3A12; font-weight: 700; box-shadow: 0 6rpx 14rpx rgba(255,179,0,.35); }
+/* 筛选浮层 */
+.fp-mask { position: absolute; inset: 0; z-index: 6; }
+.filter-pop { position: absolute; right: 20rpx; top: 100rpx; width: 470rpx; z-index: 7; background: #FFF; border-radius: 24rpx; padding: 22rpx 24rpx 18rpx; box-shadow: 0 12rpx 32rpx rgba(74,58,30,.16); }
+.fp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16rpx; }
+.fp-title { font-size: 24rpx; font-weight: 700; color: var(--text); }
+.fp-clear { font-size: 22rpx; color: var(--muted); }
+.fp-chips { display: flex; flex-wrap: wrap; gap: 14rpx; }
+.fchip { padding: 12rpx 26rpx; border-radius: 999rpx; border: 1rpx solid var(--line); background: #FDFBF6; color: #6B6155; font-size: 24rpx; transition: all .15s; }
+.fchip.on { background: linear-gradient(135deg, var(--y), var(--y2)); border-color: transparent; color: #4A3A12; font-weight: 700; box-shadow: 0 6rpx 14rpx rgba(255,179,0,.32); }
+.fp-done { margin-top: 18rpx; height: 68rpx; line-height: 68rpx; text-align: center; border-radius: 999rpx; background: var(--y-soft); color: #8A6A12; font-size: 24rpx; font-weight: 700; }
 /* 我的位置：呼吸圈 */
 .me { position: absolute; transform: translate(-50%,-50%); z-index: 6; width: 40rpx; height: 40rpx; }
 .me-ring { position: absolute; inset: 0; border-radius: 50%; background: rgba(75,143,214,.18); animation: mePulse 2.2s ease-out infinite; }
