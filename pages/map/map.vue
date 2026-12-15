@@ -11,21 +11,23 @@
 					<image class="fb-pin" src="/static/icons/pin.svg" mode="aspectFit"></image>{{ addrText }}
 				</text>
 				<view class="fb-right">
-					<text class="fb" :class="{ on: state.mapFilters.length }" @click="filterOpen = !filterOpen">筛选 ▾ {{ state.mapFilters.length ? '(' + state.mapFilters.length + ')' : '' }}</text>
+					<text class="fb" :class="{ on: state.mapFilters.length }" @click="toggleFilter">筛选 ▾ {{ state.mapFilters.length ? '(' + state.mapFilters.length + ')' : '' }}</text>
 				</view>
 			</view>
-			<view v-if="filterOpen" class="fp-mask" @click="filterOpen = false"></view>
+			<view v-if="filterOpen" class="fp-mask" @click="closeFilter"></view>
 			<view v-if="filterOpen" class="filter-pop">
 				<view class="fp-head">
 					<text class="fp-title">按点位类型筛选</text>
-					<text class="fp-clear" @click="resetFilters">清空</text>
+					<text class="fp-clear" @click="clearDraft">清空</text>
 				</view>
 				<view class="fp-chips">
-					<view v-for="t in types" :key="t" class="fchip" :class="{ on: state.mapFilters.includes(t) }" @click="toggleType(t)">
+					<view v-for="t in types" :key="t" class="fchip" :class="{ on: draftFilters.includes(t) }" @click="toggleType(t)">
 						{{ t }}
 					</view>
 				</view>
-				<view class="fp-done" @click="filterOpen = false">完成</view>
+				<view class="fp-done" :class="{ on: draftFilters.length }" @click="applyFilters">
+					{{ draftFilters.length ? '完成筛选（' + draftFilters.length + '）' : '全部显示' }}
+				</view>
 			</view>
 			<view v-if="myPos" class="me" :style="{ left: myPos.x + '%', top: myPos.y + '%' }">
 				<view class="me-ring"></view>
@@ -61,7 +63,7 @@ import { fetchPoints } from '@/utils/api.js'
 import { toMapPercent, percentDistanceKm } from '@/utils/location.js'
 export default {
 	data() {
-		return { state, points: points.slice(), types: ['紧急求助', '固定投喂点', '救助站', 'TNR 待抓捕', '待领养'], filterOpen: false }
+		return { state, points: points.slice(), types: ['紧急求助', '固定投喂点', '救助站', 'TNR 待抓捕', '待领养'], filterOpen: false, draftFilters: [] }
 	},
 	computed: {
 		myPos() {
@@ -113,16 +115,30 @@ export default {
 			}
 		},
 		go(url) { uni.navigateTo({ url }) },
-		filterSheet() {
-			this.filterOpen = !this.filterOpen
+		/* 打开面板时把已生效的条件拷进草稿，改动只停在草稿里 */
+		toggleFilter() {
+			if (this.filterOpen) {
+				this.closeFilter()
+				return
+			}
+			this.draftFilters = this.state.mapFilters.slice()
+			this.filterOpen = true
 		},
+		/* 点 chip 只改草稿，不立刻筛选 */
 		toggleType(t) {
-			const i = this.state.mapFilters.indexOf(t)
-			if (i >= 0) this.state.mapFilters.splice(i, 1)
-			else this.state.mapFilters.push(t)
+			const i = this.draftFilters.indexOf(t)
+			if (i >= 0) this.draftFilters.splice(i, 1)
+			else this.draftFilters.push(t)
 		},
-		resetFilters() {
-			this.state.mapFilters.splice(0, this.state.mapFilters.length)
+		clearDraft() {
+			this.draftFilters.splice(0, this.draftFilters.length)
+		},
+		applyFilters() {
+			this.state.mapFilters.splice(0, this.state.mapFilters.length, ...this.draftFilters)
+			this.filterOpen = false
+		},
+		closeFilter() {
+			this.filterOpen = false
 		},
 		openPoint(p) {
 			state.selectedPoint = p.id
@@ -162,7 +178,9 @@ export default {
 .fp-chips { display: flex; flex-wrap: wrap; gap: 14rpx; }
 .fchip { padding: 12rpx 26rpx; border-radius: 999rpx; border: 1rpx solid var(--line); background: #FDFBF6; color: #6B6155; font-size: 24rpx; transition: all .15s; }
 .fchip.on { background: linear-gradient(135deg, var(--y), var(--y2)); border-color: transparent; color: #4A3A12; font-weight: 700; box-shadow: 0 6rpx 14rpx rgba(255,179,0,.32); }
-.fp-done { margin-top: 18rpx; height: 68rpx; line-height: 68rpx; text-align: center; border-radius: 999rpx; background: var(--y-soft); color: #8A6A12; font-size: 24rpx; font-weight: 700; }
+.fp-done { margin-top: 18rpx; height: 68rpx; line-height: 68rpx; text-align: center; border-radius: 999rpx; background: var(--y-soft); color: #8A6A12; font-size: 24rpx; font-weight: 700; transition: all .15s; }
+/* 选了条件，完成按钮才亮起来 */
+.fp-done.on { background: linear-gradient(135deg, var(--y), var(--y2)); color: #4A3A12; box-shadow: 0 8rpx 18rpx rgba(255,179,0,.38); }
 /* 我的位置：呼吸圈 */
 .me { position: absolute; transform: translate(-50%,-50%); z-index: 6; width: 40rpx; height: 40rpx; }
 .me-ring { position: absolute; inset: 0; border-radius: 50%; background: rgba(75,143,214,.18); animation: mePulse 2.2s ease-out infinite; }
