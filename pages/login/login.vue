@@ -2,7 +2,7 @@
 	<view class="login">
 		<view class="logo">{{ admin ? '⚙️' : '🐾' }}</view>
 		<h1>{{ admin ? '管理员登录' : '星栖' }}</h1>
-		<view class="slo">{{ admin ? '平台管理专用入口' : (reg ? '创建新账号' : '给流浪毛孩子一处可以栖息的家') }}</view>
+		<view class="slo">{{ admin ? '平台管理专用入口' : (reg ? '创建新账号' : '让每一个小生命，都有归处') }}</view>
 
 		<block v-if="admin">
 			<view class="field"><text>🆔</text><input v-model="account" placeholder="管理员账号" /></view>
