@@ -5,6 +5,18 @@
 import { get, post, put, del, request } from './request.js'
 import { toAnimal, toPoint, toArticle, toCourse, toSupply, toReport } from './adapt.js'
 
+/* ---------- 本地演示登录（后端未启动时的兜底） ---------- */
+const DEMO_ACCOUNTS = [
+	{ id: 1, phone: '13800000001', password: '123456', nickname: '演示用户', avatar: '', role: 0 },
+	{ id: 2, phone: '13800000002', password: '123456', nickname: '星栖社区救助站', avatar: '', role: 1 }
+]
+const LOCAL_ACCOUNTS_KEY = 'xq_local_accounts'
+function readLocalAccounts() { try { return uni.getStorageSync(LOCAL_ACCOUNTS_KEY) || [] } catch (e) { return [] } }
+function writeLocalAccounts(list) { try { uni.setStorageSync(LOCAL_ACCOUNTS_KEY, list) } catch (e) {} }
+function makeLoginData(user) {
+	return { token: 'local_' + user.id + '_' + Date.now(), user: { id: user.id, phone: user.phone, nickname: user.nickname, avatar: user.avatar || '', role: user.role } }
+}
+
 /** 把 a1 这种页面 id 还原成数据库数字 id */
 function toNumId(id) {
 	return Number(String(id).replace(/^a/, ''))
@@ -126,10 +138,33 @@ export async function fetchMyApplications(userId) {
 }
 
 /* ---------- 登录注册 ---------- */
+/** 优先走后端；后端没启动（网络失败）时回退到本地演示账号校验 */
 export async function login(phone, password) {
-	return post('/api/auth/login', { phone, password })
+	try {
+		return await post('/api/auth/login', { phone, password })
+	} catch (e) {
+		const msg = (e && e.message) || ''
+		const networkFail = /request:fail|timeout|网络|fail/i.test(msg)
+		if (!networkFail) throw e
+		const all = DEMO_ACCOUNTS.concat(readLocalAccounts())
+		const user = all.find(u => u.phone === phone && u.password === password)
+		if (!user) throw new Error('手机号或密码错误（本地演示账号：13800000001 / 123456）')
+		return makeLoginData(user)
+	}
 }
 
+/** 注册：后端没启动时在本地建一个演示账号 */
 export async function register(phone, password, nickname) {
-	return post('/api/auth/register', { phone, password, nickname })
+	try {
+		return await post('/api/auth/register', { phone, password, nickname })
+	} catch (e) {
+		const msg = (e && e.message) || ''
+		const networkFail = /request:fail|timeout|网络|fail/i.test(msg)
+		if (!networkFail) throw e
+		const list = readLocalAccounts()
+		if (list.some(u => u.phone === phone)) throw new Error('该手机号已注册')
+		const user = { id: 1000 + list.length + 1, phone, password, nickname: nickname || ('星友' + phone.slice(-4)), avatar: '', role: 0 }
+		list.push(user); writeLocalAccounts(list)
+		return makeLoginData(user)
+	}
 }

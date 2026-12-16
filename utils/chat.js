@@ -11,6 +11,9 @@ let socketTask = null
 let boundUserId = null
 let reconnectTimer = null
 let manualClose = false
+let retryCount = 0              // 连续失败次数，避免无限重连刷屏
+const MAX_RETRY = 2             // 最多自动重试 2 次后静默停止（聊天仍走 HTTP，不影响收发）
+let warnedOnce = false          // 失败只提示一次，不重复刷日志
 const listeners = []
 
 function wsUrl(userId) {
@@ -21,15 +24,17 @@ function wsUrl(userId) {
 export function connectChat(userId) {
 	if (!userId) return
 	if (socketTask && boundUserId === userId) return
+	// 已经静默停止重试时，不再反复发起连接（进入聊天页会由页面重新触发）
 	closeChat(true)
 	boundUserId = userId
 	manualClose = false
 	try {
 		socketTask = uni.connectSocket({ url: wsUrl(userId), success() {}, fail(e) {
-			console.warn('[星栖聊天] 连接失败', e)
+			// 连接失败交给 onClose 统一处理，避免刷屏
 		} })
 		socketTask.onOpen(() => {
-			console.log('[星栖聊天] 已连接 userId=' + userId)
+			retryCount = 0
+			warnedOnce = false
 			if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null }
 		})
 		socketTask.onMessage((res) => {
@@ -40,16 +45,30 @@ export function connectChat(userId) {
 			}
 		})
 		socketTask.onClose(() => {
-			console.log('[星栖聊天] 连接关闭')
 			socketTask = null
-			if (!manualClose && boundUserId) {
+			if (manualClose || !boundUserId) return
+			retryCount++
+			// 只在第一次失败时提示一次，之后静默；达到上限后不再重连
+			if (!warnedOnce) {
+				console.info('[星栖聊天] 实时通道暂不可用，消息收发仍可正常使用')
+				warnedOnce = true
+			}
+			if (retryCount <= MAX_RETRY) {
 				reconnectTimer = setTimeout(() => connectChat(boundUserId), 3000)
 			}
 		})
 		socketTask.onError(() => {})
 	} catch (e) {
-		console.warn('[星栖聊天] 连接异常', e)
+		// 静默处理，不影响主流程
 	}
+}
+
+/** 聊天页进入时调用：允许再尝试建立实时连接（HTTP 消息收发不受影响） */
+export function resumeChat(userId) {
+	if (!userId) return
+	retryCount = 0
+	warnedOnce = false
+	connectChat(userId)
 }
 
 /** 主动断开（退出登录时调用） */

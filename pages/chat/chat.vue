@@ -23,7 +23,7 @@
 
 <script>
 import { state, toast } from '@/store/index.js'
-import { connectChat, onChatMessage, chatMessages, sendChat, markChatRead, shortTime } from '@/utils/chat.js'
+import { resumeChat, onChatMessage, chatMessages, sendChat, markChatRead, shortTime } from '@/utils/chat.js'
 
 export default {
 	data() {
@@ -50,7 +50,7 @@ export default {
 			setTimeout(() => uni.reLaunch({ url: '/pages/login/login' }), 500)
 			return
 		}
-		connectChat(this.me)
+		resumeChat(this.me)
 		this.loadHistory()
 		this.off = onChatMessage((m) => {
 			if ((m.fromId === this.peerId && m.toId === this.me) || (m.fromId === this.me && m.toId === this.peerId)) {

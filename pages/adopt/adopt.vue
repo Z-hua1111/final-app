@@ -1,12 +1,25 @@
 <template>
 	<view class="page adopt-page">
-		<view class="head">
-			<h2>🐾 待领养</h2>
-			<p class="muted">给它们一个家，从认识开始</p>
+		<!-- 渐变头部，与首页风格统一 -->
+		<view class="hero">
+			<view class="hero-row">
+				<text class="paw">🐾</text>
+				<view class="grow">
+					<h2 class="title">待领养</h2>
+					<p class="sub">给它们一个家，从认识开始</p>
+				</view>
+			</view>
+			<!-- 分类筛选 -->
+			<view class="filter">
+				<text v-for="t in types" :key="t" class="chip" :class="{ on: state.adoptType === t }" @click="state.adoptType = t">{{ t }}</text>
+			</view>
 		</view>
-		<view class="filter">
-			<text v-for="t in types" :key="t" class="chip" :class="{ on: state.adoptType === t }" @click="state.adoptType = t">{{ t }}</text>
+
+		<!-- 结果统计 -->
+		<view class="stat-bar">
+			<text>共 {{ filtered.length }} 位毛孩子正在等待一个家</text>
 		</view>
+
 		<view class="grid2">
 			<animal-card v-for="a in filtered" :key="a.id" :animal="a" @click="go('/pages/animal/animal?id=' + a.id)" />
 		</view>
@@ -45,9 +58,16 @@ export default {
 </script>
 
 <style scoped>
-.head { padding: 12rpx 28rpx 0; }
-.head h2 { font-size: 40rpx; margin: 0; }
-.filter { display: flex; gap: 16rpx; padding: 24rpx 28rpx; }
+.adopt-page { background: var(--bg); }
+.hero { background: linear-gradient(180deg,#FFE9A8,#FFF6DF); padding: 60rpx 28rpx 34rpx; border-radius: 0 0 36rpx 36rpx; }
+.hero-row { display: flex; align-items: center; gap: 16rpx; }
+.paw { font-size: 48rpx; line-height: 1; }
+.title { font-size: 40rpx; margin: 0; line-height: 1.2; }
+.sub { font-size: 24rpx; color: #8C8272; margin: 8rpx 0 0; }
+.filter { display: flex; gap: 16rpx; margin-top: 30rpx; }
+.filter .chip { background: rgba(255,255,255,.9); border-color: rgba(255,226,160,.9); }
+.filter .chip.on { background: var(--y); border-color: var(--y); color: #4A3808; font-weight: 700; }
+.stat-bar { display: flex; align-items: center; margin: 26rpx 30rpx 18rpx; font-size: 24rpx; color: #8C8272; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16rpx; margin: 0 28rpx; }
 .empty { text-align: center; padding: 60rpx 0; }
 </style>

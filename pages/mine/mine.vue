@@ -180,7 +180,7 @@ export default {
 
 <style scoped>
 .mine-page { padding-bottom: 0; }
-.hero { display: flex; align-items: center; gap: 20rpx; background: linear-gradient(180deg,#FFE9A8,#FFF6DF); padding: 28rpx; padding-top: calc(28rpx + env(safe-area-inset-top)); border-radius: 0 0 32rpx 32rpx; }
+.hero { display: flex; align-items: center; gap: 20rpx; background: linear-gradient(180deg,#FFE9A8,#FFF6DF); padding: 120rpx 28rpx 44rpx; border-radius: 0 0 32rpx 32rpx; }
 .avatar { width: 110rpx; height: 110rpx; border-radius: 50%; background: linear-gradient(135deg,#FFEFCE,#FFD37F); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 4rpx rgba(255,255,255,.6); }
 .avatar-ic { width: 58rpx; height: 58rpx; }
 .nm { font-size: 32rpx; font-weight: 700; }

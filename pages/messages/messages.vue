@@ -8,14 +8,15 @@
 	</view>
 </template>
 <script>
-import { messages, syncUnread } from '@/store/index.js'
+import { messages, commitMessageRead } from '@/store/index.js'
 export default {
-	data() { return { messages } },
-	onShow() { syncUnread() },
+	data() {
+		return { messages }
+	},
 	methods: {
-		// 通过页面里的响应式引用打已读，首页红点再按未读数刷新
-		read(m) { m.read = true; syncUnread() },
-		readAll() { this.messages.forEach(m => { m.read = true }); syncUnread() }
+		// 在响应式对象上打已读，当前页小圆点立即消失；再持久化 + 同步首页红点
+		read(m) { m.read = true; commitMessageRead() },
+		readAll() { this.messages.forEach((m) => { m.read = true }); commitMessageRead() }
 	}
 }
 </script>

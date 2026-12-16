@@ -10,7 +10,7 @@
 				<view class="hero-actions">
 					<view class="bell" @click="go('/pages/chatList/chatList')">
 						<image class="i-bell" src="/static/icons/chat.svg" mode="aspectFit"></image>
-						<i></i>
+						<i v-if="state.chatUnread > 0"></i>
 					</view>
 					<view class="bell" @click="go('/pages/messages/messages')">
 						<image class="i-bell" src="/static/icons/bell.svg" mode="aspectFit"></image>
@@ -78,7 +78,7 @@
 </template>
 
 <script>
-import { state, animals, notices, toast, locateMe, startLocateWatch } from '@/store/index.js'
+import { state, animals, notices, toast, locateMe, startLocateWatch, syncChatUnread } from '@/store/index.js'
 import { fetchAnimals } from '@/utils/api.js'
 export default {
 	data() {
@@ -108,8 +108,13 @@ export default {
 	onShow() {
 		this.loadAnimals()
 		this.ensureLocated()
+		this.refreshUnread()
 	},
 	methods: {
+		/** 每次回到首页刷新两个红点：在线会话未读 + 系统消息未读 */
+		async refreshUnread() {
+			await syncChatUnread()
+		},
 		async loadAnimals() {
 			try {
 				const list = await fetchAnimals()

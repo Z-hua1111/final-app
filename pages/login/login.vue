@@ -38,7 +38,7 @@
 
 <script>
 import { state, toast, setLogin, logout } from '@/store/index.js'
-import { connectChat, closeChat } from '@/utils/chat.js'
+import { resumeChat, closeChat } from '@/utils/chat.js'
 import { login, register } from '@/utils/api.js'
 export default {
 	data() {
@@ -66,7 +66,7 @@ export default {
 				}
 				const data = await login(phone, this.pwd)
 				setLogin(data.user, data.token)
-				connectChat(data.user.id)
+				resumeChat(data.user.id)
 				toast('欢迎回来，' + (data.user.nickname || phone))
 				setTimeout(() => {
 					// 从别的页面跳过来的，登录后原路返回；否则回首页
@@ -89,7 +89,7 @@ export default {
 			state.role = 'admin'
 			// 客服在后端固定为 id=999，以此身份收发用户咨询
 			state.user = { id: 999, nickname: '星栖客服', role: 2 }
-			connectChat(999)
+			resumeChat(999)
 			uni.reLaunch({ url: '/pages/admin/admin' })
 		},
 		toast

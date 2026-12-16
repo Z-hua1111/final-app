@@ -38,8 +38,8 @@
 </template>
 
 <script>
-import { state } from '@/store/index.js'
-import { connectChat, onChatMessage, conversations, shortTime, SERVICE_ID } from '@/utils/chat.js'
+import { state, syncChatUnread, markChatViewed } from '@/store/index.js'
+import { resumeChat, onChatMessage, conversations, shortTime, SERVICE_ID } from '@/utils/chat.js'
 
 export default {
 	data() {
@@ -47,7 +47,9 @@ export default {
 	},
 	onShow() {
 		if (!state.loggedIn || !state.user) return
-		connectChat(state.user.id)
+		// 进入消息列表即视为"已查看"，首页聊天气泡红点熄灭并持久化
+		markChatViewed()
+		resumeChat(state.user.id)
 		this.load()
 		this.off = onChatMessage(() => this.load())
 	},
@@ -66,6 +68,8 @@ export default {
 			} catch (e) {
 				this.list = []
 			}
+			// 同步首页聊天气泡红点：会话总未读数为 0 时自动熄灭
+			syncChatUnread()
 		},
 		openService() {
 			uni.navigateTo({ url: '/pages/chat/chat?peerId=' + SERVICE_ID + '&peerName=' + encodeURIComponent('星栖客服') + '&kind=service' })

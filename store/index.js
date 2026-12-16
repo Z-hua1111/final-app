@@ -6,6 +6,7 @@
 import { reactive } from 'vue'
 import { fetchAnimals, fetchPoints, fetchArticles, fetchCourses, fetchMyFavorites } from '@/utils/api.js'
 import { locate, reverseGeocode, writeCache, distanceKm, startPositionWatch } from '@/utils/location.js'
+import { conversations } from '@/utils/chat.js'
 
 /* ============ 动物档案 ============ */
 export const animals = [
@@ -145,6 +146,7 @@ export const state = reactive({
 	locAccuracy: null,
 	town: '',                // 区县名
 	msgUnread: messages.filter((m) => !m.read).length, // 未读消息数，首页铃铛红点用
+	chatUnread: 0, // 在线会话未读总数，首页聊天气泡红点用（后端拉取）
 	fav: [],
 	noticeIdx: 0,
 	mapFilters: [],
@@ -267,13 +269,68 @@ export function setCityManually(name) {
 }
 
 /* ============ 消息已读 ============ */
-/**
- * 同步未读数，首页铃铛红点跟着它走
- * 注意：已读标记请在页面里对 messages 的响应式项赋值（m.read = true）后再调用这里
- */
+// 已读状态持久化到本地，App 重启后不会重新变红
+const MSG_READ_KEY = 'xq_msg_read_ids'
+
+/** 从本地恢复每条消息的已读标记（App 启动时调用一次） */
+export function restoreMessageRead() {
+	let ids = []
+	try { ids = uni.getStorageSync(MSG_READ_KEY) || [] } catch (e) {}
+	messages.forEach((m) => { m.read = ids.indexOf(m.id) >= 0 })
+	syncUnread()
+}
+
+/** 把当前已读的 id 写回本地 */
+function persistMessageRead() {
+	try {
+		uni.setStorageSync(MSG_READ_KEY, messages.filter((m) => m.read).map((m) => m.id))
+	} catch (e) {}
+}
+
+/** 同步未读数，首页铃铛红点跟着它走 */
 export function syncUnread() {
 	state.msgUnread = messages.filter((m) => !m.read).length
 	return state.msgUnread
+}
+
+/**
+ * 提交已读状态：持久化到本地 + 同步首页铃铛未读数。
+ * 注意：具体 m.read = true 请在页面里对响应式对象赋值后再调用这里，
+ * 这样当前页面的小圆点也能立即消失（绕过代理直接改原始数组不会触发视图更新）。
+ */
+export function commitMessageRead() {
+	persistMessageRead()
+	syncUnread()
+}
+
+// 在线消息是否已查看过（本地演示兜底，后端未启动时红点也能走完整流程）
+const CHAT_VIEWED_KEY = 'xq_chat_viewed'
+
+/**
+ * 刷新首页聊天气泡红点。
+ * 优先用后端真实未读数；后端未连接/无未读时，用本地"是否已查看"决定演示红点：
+ * 没看过 → 亮 1 个红点；看过 → 熄灭。
+ */
+export async function syncChatUnread() {
+	let backendUnread = 0
+	if (state.user && state.user.id) {
+		try {
+			const list = await conversations(state.user.id) || []
+			backendUnread = list.reduce((sum, c) => sum + (Number(c.unread) || 0), 0)
+		} catch (e) {
+			backendUnread = 0
+		}
+	}
+	let viewed = false
+	try { viewed = !!uni.getStorageSync(CHAT_VIEWED_KEY) } catch (e) {}
+	state.chatUnread = backendUnread > 0 ? backendUnread : (viewed ? 0 : 1)
+	return state.chatUnread
+}
+
+/** 标记"在线消息已查看"：本地持久化，红点熄灭且 App 重启后不再亮 */
+export function markChatViewed() {
+	try { uni.setStorageSync(CHAT_VIEWED_KEY, true) } catch (e) {}
+	state.chatUnread = 0
 }
 
 /* ============ 后端同步 ============ */
