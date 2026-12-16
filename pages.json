@@ -72,6 +72,7 @@
 		{ "path": "pages/chat/chat", "style": { "navigationBarTitleText": "聊天" } },
 		{ "path": "pages/contact/contact", "style": { "navigationBarTitleText": "选择联系人" } },
 		{ "path": "pages/admin/admin", "style": { "navigationBarTitleText": "平台管理" } },
+		{ "path": "pages/adminMap/adminMap", "style": { "navigationBarTitleText": "管理员地图" } },
 		{ "path": "pages/listPage/listPage", "style": { "navigationBarTitleText": "列表" } },
 		{ "path": "pages/search/search", "style": { "navigationBarTitleText": "搜索" } }
 	],

@@ -4,30 +4,64 @@
 			<view class="row">
 				<view class="logo">⚙️</view>
 				<view class="grow">
-					<h2>星栖 · 平台管理</h2>
-					<view class="sub">管理员工作台 · 上报建档 / 点位关联</view>
+					<h2>平台管理</h2>
+					<view class="sub">上报建档 · 点位关联</view>
 				</view>
-				<text class="tag y">已登录</text>
+				<view class="admin-area">
+					<view class="admin-avatar" @click="toggleMenu">
+						<text class="avatar-icon">👤</text>
+						<text class="menu-check">✓</text>
+					</view>
+					<view v-if="menuOpen" class="admin-menu" @click.stop>
+						<view class="menu-item" @click="out">
+							<text class="menu-icon">↪</text>
+							<text>退出管理</text>
+						</view>
+					</view>
+				</view>
 			</view>
 		</view>
+		<view v-if="menuOpen" class="menu-mask" @click="menuOpen = false"></view>
 
 		<view class="tabs">
 			<text v-for="t in tabs" :key="t.k" class="tab" :class="{ on: tab === t.k }" @click="switchTab(t.k)">{{ t.t }}</text>
 		</view>
 
 		<block v-if="tab === 'data'">
-			<view class="sec">运营概览</view>
-			<view class="stats">
-				<view class="stat"><b>{{ stats.animals }}</b><span>在册动物</span></view>
-				<view class="stat"><b>{{ stats.points }}</b><span>地图点位</span></view>
-				<view class="stat"><b>{{ stats.pending }}</b><span>待建档</span></view>
-				<view class="stat"><b>{{ stats.linked }}</b><span>已挂档案</span></view>
+			<view class="overview-stats">
+				<view class="overview-stat" hover-class="stat-press" @tap="switchTab('audit')">
+					<b>{{ pendingList.length }}</b>
+					<span>待建档上报<br />需要处理</span>
+				</view>
+				<view class="overview-stat" hover-class="stat-press" @tap="goArchives">
+					<b>{{ stats.animals }}</b>
+					<span>在册动物<br />档案总数</span>
+				</view>
+				<view class="overview-stat" hover-class="stat-press" @tap="goMap">
+					<b>{{ stats.points }}</b>
+					<span>地图点位<br />含上报 {{ stats.pending }}</span>
+				</view>
 			</view>
-			<view class="card">
-				<view class="sec">待办事项</view>
-				<view class="todo" @click="switchTab('audit')"><text>📮 待建档上报</text><b>{{ stats.pending }}</b></view>
-				<view class="todo"><text>🔗 上报点位未关联档案</text><b>{{ stats.pending }}</b></view>
-				<view class="todo"><text>📄 待审核领养申请</text><b>0</b></view>
+
+			<view class="card alert" @click="switchTab('audit')">
+				<view class="grow">
+					<b>{{ pendingList.length }} 条上报还没建档</b>
+					<view class="muted">建档后地图点位就能点进档案页</view>
+				</view>
+				<text class="alert-link">去处理 ›</text>
+			</view>
+
+			<view class="sec">最近上报</view>
+			<view v-if="recentList.length === 0" class="card muted">最近还没有新的上报。</view>
+			<view v-for="p in recentList" :key="p.id" class="card recent-card">
+				<view class="row">
+					<view class="avatar">{{ p.emoji }}</view>
+					<view class="grow">
+						<b>{{ p.title }}</b>
+						<view class="muted">{{ p.desc }}</view>
+					</view>
+					<text class="recent-time">{{ timeText(p.time) }}</text>
+				</view>
 			</view>
 		</block>
 
@@ -97,7 +131,6 @@
 			</view>
 		</block>
 
-		<view class="pad"><button class="btn ghost block" @click="out">退出管理</button></view>
 		<view style="height:60rpx"></view>
 
 		<!-- 建档抽屉 -->
@@ -150,7 +183,7 @@
 			<view class="from-line">关联后点这条上报，会直接打开选中动物的档案页</view>
 			<view v-for="a in animalsList" :key="a.id" class="pick-row" @click="pickAnimal(a)">
 				<view class="avatar">{{ a.emoji }}</view>
-				<view class="grow"><b>{{ a.name }}</b><view class="muted">{{ a.species }} · {{ a.status }} · {{ a.loc }}</view></view>
+				<view class="grow"><b>{{ a.name }}</b><view class="muted">{{ a.type }} · {{ a.status }} · {{ a.loc }}</view></view>
 				<text class="arrow">›</text>
 			</view>
 		</view>
@@ -160,8 +193,12 @@
 <script>
 import { toast, logout } from '@/store/index.js'
 import { conversations, onChatMessage, SERVICE_ID } from '@/utils/chat.js'
+import { relTime } from '@/utils/adapt.js'
 import { fetchReportedPoints, fetchAnimals, fetchPoints, createAnimal, bindPointAnimal, removePoint } from '@/utils/api.js'
 export default {
+	onLoad(options) {
+		if (options && options.tab) this.tab = options.tab
+	},
 	onShow() {
 		if (this.tab === 'service') this.loadService()
 		this.loadAudit()
@@ -172,6 +209,7 @@ export default {
 	data() {
 		return {
 			tab: 'data',
+			menuOpen: false,
 			tabs: [{k:'data',t:'概览'},{k:'user',t:'用户'},{k:'audit',t:'审核'},{k:'content',t:'内容'},{k:'service',t:'客服消息'},{k:'log',t:'日志'}],
 			serviceList: [],
 			off: null,
@@ -208,6 +246,9 @@ export default {
 		},
 		doneList() {
 			return this.reported.filter(p => p.animalId)
+		},
+		recentList() {
+			return this.reported.slice(0, 3)
 		}
 	},
 	methods: {
@@ -313,14 +354,35 @@ export default {
 		},
 		switchTab(k) {
 			this.tab = k
+			this.menuOpen = false
 			if (k === 'service') this.loadService()
 			if (k === 'audit' || k === 'data') this.loadAudit()
+		},
+		toggleMenu() {
+			this.menuOpen = !this.menuOpen
+		},
+		timeText(t) {
+			return relTime(t)
+		},
+		goArchives() {
+			this.menuOpen = false
+			uni.navigateTo({
+				url: '/pages/archives/archives',
+				fail: (e) => toast('档案页打开失败：' + (e && e.errMsg || '未知错误'))
+			})
+		},
+		goMap() {
+			this.menuOpen = false
+			uni.navigateTo({
+				url: '/pages/adminMap/adminMap',
+				fail: (e) => toast('管理员地图打开失败：' + (e && e.errMsg || '未知错误'))
+			})
 		},
 		openServiceChat(c) {
 			uni.navigateTo({ url: '/pages/chat/chat?peerId=' + c.peerId + '&peerName=' + encodeURIComponent(c.peerName || '用户') + '&kind=service' })
 		},
 		offline(c) { toast('已下架：' + c.title) },
-		out() { logout(); uni.reLaunch({ url: '/pages/login/login' }) }
+		out() { this.menuOpen = false; logout(); uni.reLaunch({ url: '/pages/login/login' }) }
 	}
 }
 </script>
@@ -335,14 +397,58 @@ h2 { font-size: 32rpx; font-weight: 700; }
 .tab { font-size: 24rpx; padding: 12rpx 24rpx; border-radius: 999rpx; background: #fff; border: 1rpx solid #EFE8DA; color: #958B79; }
 .tab.on { background: #FFC531; border-color: #FFB300; color: #5A3D00; font-weight: 700; }
 .sec { font-size: 26rpx; font-weight: 700; margin: 20rpx 28rpx 12rpx; }
-.stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 12rpx; margin: 0 28rpx; }
-.stat { background: #fff; border: 1rpx solid #EFE8DA; border-radius: 16rpx; padding: 20rpx 8rpx; text-align: center; }
-.stat b { display: block; font-size: 34rpx; color: #8A5F00; }
-.stat span { display: block; font-size: 20rpx; color: #958B79; margin-top: 6rpx; }
+.admin-area { position: relative; flex: 0 0 auto; }
+.admin-avatar {
+	width: 76rpx;
+	height: 76rpx;
+	border-radius: 50%;
+	background: #FFF6DF;
+	border: 1rpx solid rgba(255, 195, 49, .45);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	position: relative;
+}
+.avatar-icon { font-size: 36rpx; color: #8A5F00; }
+.menu-check {
+	position: absolute;
+	right: -2rpx;
+	bottom: -2rpx;
+	width: 24rpx;
+	height: 24rpx;
+	border-radius: 50%;
+	background: #FFC531;
+	color: #fff;
+	font-size: 15rpx;
+	line-height: 24rpx;
+	text-align: center;
+}
+.admin-menu {
+	position: absolute;
+	top: 88rpx;
+	right: 0;
+	min-width: 220rpx;
+	background: #fff;
+	border-radius: 16rpx;
+	box-shadow: 0 12rpx 32rpx rgba(80, 55, 10, .18);
+	padding: 10rpx 0;
+	z-index: 15;
+}
+.menu-item { display: flex; align-items: center; gap: 12rpx; padding: 18rpx 24rpx; font-size: 24rpx; color: #3B2A12; white-space: nowrap; }
+.menu-icon { color: #8A5F00; font-size: 26rpx; }
+.menu-mask { position: fixed; inset: 0; z-index: 14; background: transparent; }
+.overview-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12rpx; margin: 0 28rpx; }
+.overview-stat { background: #FFF6DF; border: 1rpx solid #FFE2A0; border-radius: 18rpx; padding: 22rpx 12rpx; min-height: 150rpx; cursor: pointer; box-sizing: border-box; }
+.stat-press { opacity: .82; transform: scale(.98); }
+.overview-stat b { display: block; font-size: 38rpx; color: #3B2A12; }
+.overview-stat span { display: block; font-size: 20rpx; color: #7A7266; margin-top: 10rpx; line-height: 1.5; }
 .card { background: #fff; border: 1rpx solid #EFE8DA; border-radius: 18rpx; margin: 14rpx 28rpx; padding: 20rpx; box-shadow: 0 4px 16px rgba(120,90,20,.07); }
 .card.done { opacity: .82; }
-.todo { display: flex; justify-content: space-between; font-size: 24rpx; padding: 14rpx 0; border-bottom: 1rpx dashed #EFE8DA; }
-.todo:last-child { border-bottom: none; }
+.alert { display: flex; align-items: center; gap: 16rpx; cursor: pointer; }
+.alert b { font-size: 26rpx; color: #3B2A12; }
+.alert-link { flex: 0 0 auto; font-size: 24rpx; font-weight: 700; color: #8A5F00; background: #FFF6DF; border-radius: 999rpx; padding: 12rpx 22rpx; }
+.recent-card { padding: 18rpx 20rpx; }
+.recent-time { flex: 0 0 auto; font-size: 22rpx; color: #958B79; }
 .row { display: flex; align-items: center; gap: 16rpx; }
 .grow { flex: 1; min-width: 0; }
 .avatar { width: 64rpx; height: 64rpx; border-radius: 20rpx; background: #FFF6DF; display: flex; align-items: center; justify-content: center; font-size: 30rpx; flex: 0 0 auto; }

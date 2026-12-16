@@ -17,7 +17,22 @@
 </template>
 <script>
 import { animals } from '@/store/index.js'
-export default { data() { return { animals } }, methods: { go(url) { uni.navigateTo({ url }) } } }
+import { fetchAnimals } from '@/utils/api.js'
+export default {
+	data() { return { animals } },
+	onShow() { this.loadAnimals() },
+	methods: {
+		async loadAnimals() {
+			try {
+				const list = await fetchAnimals()
+				if (list && list.length) animals.splice(0, animals.length, ...list)
+			} catch (e) {
+				console.warn('[档案] 动物列表改用本地数据：', e.message)
+			}
+		},
+		go(url) { uni.navigateTo({ url }) }
+	}
+}
 </script>
 <style scoped>
 .arch { display: flex; align-items: center; gap: 20rpx; }
