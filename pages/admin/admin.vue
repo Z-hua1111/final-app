@@ -1,45 +1,41 @@
 <template>
 	<view class="page admin">
-		<view class="hero">
-			<view class="row">
-				<view class="logo">⚙️</view>
-				<view class="grow">
-					<h2>平台管理</h2>
-					<view class="sub">上报建档 · 点位关联</view>
-				</view>
-				<view class="admin-area">
-					<view class="admin-avatar" @click="toggleMenu">
-						<text class="avatar-icon">👤</text>
-						<text class="menu-check">✓</text>
-					</view>
-					<view v-if="menuOpen" class="admin-menu" @click.stop>
-						<view class="menu-item" @click="out">
-							<text class="menu-icon">↪</text>
-							<text>退出管理</text>
-						</view>
-					</view>
-				</view>
-			</view>
+		<view class="admin-nav" :style="{ paddingTop: statusBarHeight + 'px' }">
+			<text class="admin-nav-title">平台管理</text>
+			<text class="logout-link" @click="out">退出</text>
 		</view>
-		<view v-if="menuOpen" class="menu-mask" @click="menuOpen = false"></view>
-
 		<view class="tabs">
 			<text v-for="t in tabs" :key="t.k" class="tab" :class="{ on: tab === t.k }" @click="switchTab(t.k)">{{ t.t }}</text>
 		</view>
+
+		<block v-if="tab === 'more'">
+			<view class="card more-card" @click="switchTab('user')">
+				<view class="grow"><b>用户管理</b><view class="muted">查看平台用户与角色状态</view></view>
+				<text class="arrow">›</text>
+			</view>
+			<view class="card more-card" @click="switchTab('content')">
+				<view class="grow"><b>内容管理</b><view class="muted">查看已发布科普内容</view></view>
+				<text class="arrow">›</text>
+			</view>
+			<view class="card more-card" @click="switchTab('log')">
+				<view class="grow"><b>操作日志</b><view class="muted">查看审核、下架与角色调整记录</view></view>
+				<text class="arrow">›</text>
+			</view>
+		</block>
 
 		<block v-if="tab === 'data'">
 			<view class="overview-stats">
 				<view class="overview-stat" hover-class="stat-press" @tap="switchTab('audit')">
 					<b>{{ pendingList.length }}</b>
-					<span>待建档上报<br />需要处理</span>
+					<span>待建档上报</span>
 				</view>
 				<view class="overview-stat" hover-class="stat-press" @tap="goArchives">
 					<b>{{ stats.animals }}</b>
-					<span>在册动物<br />档案总数</span>
+					<span>在册动物</span>
 				</view>
 				<view class="overview-stat" hover-class="stat-press" @tap="goMap">
 					<b>{{ stats.points }}</b>
-					<span>地图点位<br />含上报 {{ stats.pending }}</span>
+					<span>地图点位</span>
 				</view>
 			</view>
 
@@ -55,7 +51,7 @@
 			<view v-if="recentList.length === 0" class="card muted">最近还没有新的上报。</view>
 			<view v-for="p in recentList" :key="p.id" class="card recent-card">
 				<view class="row">
-					<view class="avatar">{{ p.emoji }}</view>
+					<view class="report-icon"><image :src="reportIcon(p)" mode="aspectFit"></image></view>
 					<view class="grow">
 						<b>{{ p.title }}</b>
 						<view class="muted">{{ p.desc }}</view>
@@ -76,7 +72,7 @@
 			<view v-if="pendingList.length === 0" class="card muted">没有待处理的上报。新上报会出现在这里。</view>
 			<view v-for="p in pendingList" :key="p.id" class="card">
 				<view class="row">
-					<view class="avatar">{{ p.emoji }}</view>
+					<view class="report-icon"><image :src="reportIcon(p)" mode="aspectFit"></image></view>
 					<view class="grow">
 						<b>{{ p.title }}</b>
 						<view class="muted">{{ p.desc }}</view>
@@ -96,7 +92,7 @@
 			<view class="sec" v-if="doneList.length">已建档上报（{{ doneList.length }}）</view>
 			<view v-for="p in doneList" :key="p.id" class="card done">
 				<view class="row">
-					<view class="avatar">{{ p.emoji }}</view>
+					<view class="report-icon"><image :src="reportIcon(p)" mode="aspectFit"></image></view>
 					<view class="grow">
 						<b>{{ p.title }}</b>
 						<view class="muted">已关联档案 · {{ animalName(p) }}</view>
@@ -197,6 +193,7 @@ import { relTime } from '@/utils/adapt.js'
 import { fetchReportedPoints, fetchAnimals, fetchPoints, createAnimal, bindPointAnimal, removePoint } from '@/utils/api.js'
 export default {
 	onLoad(options) {
+		this.statusBarHeight = (uni.getSystemInfoSync() && uni.getSystemInfoSync().statusBarHeight) || 0
 		if (options && options.tab) this.tab = options.tab
 	},
 	onShow() {
@@ -208,9 +205,9 @@ export default {
 	onUnload() { if (this.off) { this.off(); this.off = null } },
 	data() {
 		return {
+			statusBarHeight: 0,
 			tab: 'data',
-			menuOpen: false,
-			tabs: [{k:'data',t:'概览'},{k:'user',t:'用户'},{k:'audit',t:'审核'},{k:'content',t:'内容'},{k:'service',t:'客服消息'},{k:'log',t:'日志'}],
+			tabs: [{k:'data',t:'概览'},{k:'audit',t:'审核'},{k:'service',t:'客服'},{k:'more',t:'更多'}],
 			serviceList: [],
 			off: null,
 			stats: { animals: 0, points: 0, pending: 0, linked: 0 },
@@ -354,25 +351,25 @@ export default {
 		},
 		switchTab(k) {
 			this.tab = k
-			this.menuOpen = false
 			if (k === 'service') this.loadService()
 			if (k === 'audit' || k === 'data') this.loadAudit()
-		},
-		toggleMenu() {
-			this.menuOpen = !this.menuOpen
 		},
 		timeText(t) {
 			return relTime(t)
 		},
+		reportIcon(p) {
+			const text = `${p.title || ''} ${p.type || ''}`
+			if (/紧急|求助|受伤|医疗|报警/.test(text)) return '/static/icons/warning.svg'
+			if (/投喂|观察|点位|TNR/.test(text)) return '/static/icons/eye.svg'
+			return '/static/icons/map-paw.svg'
+		},
 		goArchives() {
-			this.menuOpen = false
 			uni.navigateTo({
 				url: '/pages/archives/archives',
 				fail: (e) => toast('档案页打开失败：' + (e && e.errMsg || '未知错误'))
 			})
 		},
 		goMap() {
-			this.menuOpen = false
 			uni.navigateTo({
 				url: '/pages/adminMap/adminMap',
 				fail: (e) => toast('管理员地图打开失败：' + (e && e.errMsg || '未知错误'))
@@ -382,70 +379,36 @@ export default {
 			uni.navigateTo({ url: '/pages/chat/chat?peerId=' + c.peerId + '&peerName=' + encodeURIComponent(c.peerName || '用户') + '&kind=service' })
 		},
 		offline(c) { toast('已下架：' + c.title) },
-		out() { this.menuOpen = false; logout(); uni.reLaunch({ url: '/pages/login/login' }) }
+		out() {
+			logout()
+			uni.reLaunch({ url: '/pages/login/login' })
+		}
 	}
 }
 </script>
 
 <style scoped>
 .admin { min-height: 100vh; background: #FAF8F3; padding-bottom: 30rpx; }
-.hero { background: linear-gradient(180deg,#FFE9A8,#FFF6DF); padding: 70rpx 28rpx 28rpx; border-radius: 0 0 36rpx 36rpx; }
-.logo { width: 80rpx; height: 80rpx; border-radius: 24rpx; background: #FFC531; display: flex; align-items: center; justify-content: center; font-size: 40rpx; }
-h2 { font-size: 32rpx; font-weight: 700; }
-.sub { font-size: 22rpx; color: #8C8272; margin-top: 6rpx; }
+.admin-nav { display: flex; align-items: center; justify-content: space-between; background: #FFF6DF; padding: 20rpx 28rpx; }
+.admin-nav-title { font-size: 32rpx; font-weight: 700; color: #3B2A12; }
+.logout-link { font-size: 24rpx; line-height: 1; color: #3B2A12; background: transparent; padding: 8rpx 0; }
 .tabs { display: flex; gap: 10rpx; margin: 24rpx 28rpx 10rpx; flex-wrap: wrap; }
 .tab { font-size: 24rpx; padding: 12rpx 24rpx; border-radius: 999rpx; background: #fff; border: 1rpx solid #EFE8DA; color: #958B79; }
-.tab.on { background: #FFC531; border-color: #FFB300; color: #5A3D00; font-weight: 700; }
+.tab.on { background: var(--y2); border-color: var(--y2); color: #fff; font-weight: 400; }
 .sec { font-size: 26rpx; font-weight: 700; margin: 20rpx 28rpx 12rpx; }
-.admin-area { position: relative; flex: 0 0 auto; }
-.admin-avatar {
-	width: 76rpx;
-	height: 76rpx;
-	border-radius: 50%;
-	background: #FFF6DF;
-	border: 1rpx solid rgba(255, 195, 49, .45);
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	position: relative;
-}
-.avatar-icon { font-size: 36rpx; color: #8A5F00; }
-.menu-check {
-	position: absolute;
-	right: -2rpx;
-	bottom: -2rpx;
-	width: 24rpx;
-	height: 24rpx;
-	border-radius: 50%;
-	background: #FFC531;
-	color: #fff;
-	font-size: 15rpx;
-	line-height: 24rpx;
-	text-align: center;
-}
-.admin-menu {
-	position: absolute;
-	top: 88rpx;
-	right: 0;
-	min-width: 220rpx;
-	background: #fff;
-	border-radius: 16rpx;
-	box-shadow: 0 12rpx 32rpx rgba(80, 55, 10, .18);
-	padding: 10rpx 0;
-	z-index: 15;
-}
-.menu-item { display: flex; align-items: center; gap: 12rpx; padding: 18rpx 24rpx; font-size: 24rpx; color: #3B2A12; white-space: nowrap; }
-.menu-icon { color: #8A5F00; font-size: 26rpx; }
-.menu-mask { position: fixed; inset: 0; z-index: 14; background: transparent; }
+.report-icon { width: 64rpx; height: 64rpx; border-radius: 50%; background: var(--y-soft); display: flex; align-items: center; justify-content: center; flex: 0 0 auto; overflow: hidden; }
+.report-icon image { width: 36rpx !important; height: 36rpx !important; display: block; }
 .overview-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12rpx; margin: 0 28rpx; }
-.overview-stat { background: #FFF6DF; border: 1rpx solid #FFE2A0; border-radius: 18rpx; padding: 22rpx 12rpx; min-height: 150rpx; cursor: pointer; box-sizing: border-box; }
+.overview-stat { background: #fff; border: 1rpx solid var(--line); border-radius: 20rpx; padding: 22rpx 12rpx; min-height: 150rpx; cursor: pointer; box-sizing: border-box; }
 .stat-press { opacity: .82; transform: scale(.98); }
-.overview-stat b { display: block; font-size: 38rpx; color: #3B2A12; }
-.overview-stat span { display: block; font-size: 20rpx; color: #7A7266; margin-top: 10rpx; line-height: 1.5; }
+.overview-stat b { display: block; font-size: 52rpx; font-weight: 800; line-height: 1.1; color: var(--text); }
+.overview-stat span { display: block; font-size: 22rpx; color: var(--muted); margin-top: 10rpx; line-height: 1.5; }
 .card { background: #fff; border: 1rpx solid #EFE8DA; border-radius: 18rpx; margin: 14rpx 28rpx; padding: 20rpx; box-shadow: 0 4px 16px rgba(120,90,20,.07); }
 .card.done { opacity: .82; }
 .alert { display: flex; align-items: center; gap: 16rpx; cursor: pointer; }
-.alert b { font-size: 26rpx; color: #3B2A12; }
+.alert b { font-size: 26rpx; font-weight: 700; color: #3B2A12; }
+.more-card { display: flex; align-items: center; gap: 16rpx; }
+.admin .tag.y { background: #fff; border: 1rpx solid var(--line); color: var(--muted); }
 .alert-link { flex: 0 0 auto; font-size: 24rpx; font-weight: 700; color: #8A5F00; background: #FFF6DF; border-radius: 999rpx; padding: 12rpx 22rpx; }
 .recent-card { padding: 18rpx 20rpx; }
 .recent-time { flex: 0 0 auto; font-size: 22rpx; color: #958B79; }
@@ -457,8 +420,8 @@ h2 { font-size: 32rpx; font-weight: 700; }
 .meta { display: flex; align-items: center; gap: 12rpx; margin-top: 8rpx; }
 .btns { display: flex; gap: 12rpx; margin-top: 16rpx; justify-content: flex-end; }
 .btn { font-size: 24rpx; padding: 12rpx 22rpx; border-radius: 12rpx; text-align: center; }
-.btn.y { background: #FFC531; color: #5A3D00; font-weight: 700; }
-.btn.ghost { background: #fff; color: #8A7B5C; border: 1rpx solid #FFE2A0; }
+.btn.y { background: #fff; color: var(--y2); border: 1rpx solid var(--y-line); font-weight: 400; }
+.btn.ghost { background: #fff; color: #8A7B5C; border: 1rpx solid var(--line); }
 .svc-card { cursor: pointer; }
 .badge { min-width: 36rpx; height: 36rpx; padding: 0 8rpx; border-radius: 999rpx; background: #E8604C; color: #fff; font-size: 20rpx; display: flex; align-items: center; justify-content: center; }
 .block { width: 100%; display: block; }
@@ -476,7 +439,7 @@ h2 { font-size: 32rpx; font-weight: 700; }
 .ipt { flex: 1; min-width: 0; height: 68rpx; background: #FAF8F3; border: 1rpx solid #EFE8DA; border-radius: 12rpx; padding: 0 20rpx; font-size: 24rpx; }
 .chips { display: flex; flex-wrap: wrap; gap: 12rpx; flex: 1; }
 .chip { font-size: 22rpx; padding: 10rpx 22rpx; border-radius: 999rpx; border: 1rpx solid #EFE8DA; color: #7A7266; background: #FDFBF6; }
-.chip.on { background: linear-gradient(135deg,#FFC531,#FFB300); border-color: transparent; color: #4A3A12; font-weight: 700; }
+.chip.on { background: #fff; border-color: var(--y2); color: var(--y2); font-weight: 400; }
 .ta { width: 100%; height: 150rpx; background: #FAF8F3; border: 1rpx solid #EFE8DA; border-radius: 12rpx; padding: 16rpx 20rpx; font-size: 24rpx; margin-top: 10rpx; }
 .pick-row { display: flex; align-items: center; gap: 16rpx; padding: 18rpx 0; border-bottom: 1rpx solid #F4EEE2; }
 .pick-row:last-child { border-bottom: none; }
