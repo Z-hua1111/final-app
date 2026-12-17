@@ -1,29 +1,29 @@
 <template>
 	<view class="login">
-		<view class="logo"><image :src="admin ? '/static/icons/shield.svg' : '/static/icons/map-paw.svg'" mode="aspectFit"></image></view>
+		<view class="logo">{{ admin ? '⚙️' : '🐾' }}</view>
 		<h1>{{ admin ? '管理员登录' : '星栖' }}</h1>
 		<view class="slo">{{ admin ? '平台管理专用入口' : (reg ? '创建新账号' : '让每一个小生命，都有归处') }}</view>
 
 		<block v-if="admin">
-			<view class="field"><view class="field-ic"><image src="/static/icons/idcard.svg" mode="aspectFit"></image></view><input v-model="account" placeholder="管理员账号" /></view>
-			<view class="field"><view class="field-ic"><image src="/static/icons/lock.svg" mode="aspectFit"></image></view><input v-model="pwd" password placeholder="密码" /></view>
+			<view class="field"><text>🆔</text><input v-model="account" placeholder="管理员账号" /></view>
+			<view class="field"><text>🔒</text><input v-model="pwd" password placeholder="密码" /></view>
 			<button class="btn y block" @click="doAdminLogin">登 录</button>
 			<view class="login-foot"><text @click="admin = false">← 返回普通登录</text></view>
 		</block>
 
 		<block v-else>
-			<view class="field"><view class="field-ic"><image src="/static/icons/phone.svg" mode="aspectFit"></image></view><input v-model="phone" placeholder="请输入手机号" /></view>
-			<view v-if="reg" class="field"><view class="field-ic"><image src="/static/icons/key.svg" mode="aspectFit"></image></view><input v-model="pwd" password placeholder="设置密码" /></view>
+			<view class="field"><text>📱</text><input v-model="phone" placeholder="请输入手机号" /></view>
+			<view v-if="reg" class="field"><text>🔑</text><input v-model="pwd" password placeholder="设置密码" /></view>
 			<block v-else>
 				<view class="seg">
 					<text :class="{ on: mode === 'code' }" @click="mode = 'code'">验证码登录</text>
 					<text :class="{ on: mode === 'pwd' }" @click="mode = 'pwd'">密码登录</text>
 				</view>
 				<view v-if="mode === 'code'" class="code-row">
-					<view class="field"><view class="field-ic"><image src="/static/icons/code.svg" mode="aspectFit"></image></view><input v-model="code" placeholder="验证码" /></view>
+					<view class="field"><text>🔢</text><input v-model="code" placeholder="验证码" /></view>
 					<text class="code-btn" @click="sendCode">获取验证码</text>
 				</view>
-				<view v-else class="field"><view class="field-ic"><image src="/static/icons/lock.svg" mode="aspectFit"></image></view><input v-model="pwd" password placeholder="请输入密码" /></view>
+				<view v-else class="field"><text>🔒</text><input v-model="pwd" password placeholder="请输入密码" /></view>
 			</block>
 			<button class="btn y block" @click="doLogin">{{ reg ? '注 册' : '登 录' }}</button>
 			<view class="login-foot">
@@ -99,16 +99,13 @@ export default {
 
 <style scoped>
 .login { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 160rpx 48rpx 60rpx; background: var(--bg); }
-.logo { width: 120rpx; height: 120rpx; border-radius: 50%; background: var(--y-soft); display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.logo image { width: 58rpx !important; height: 58rpx !important; display: block; }
-h1 { font-size: 38rpx; font-weight: 700; color: var(--text); margin: 24rpx 0 8rpx; }
+.logo { font-size: 120rpx; }
+h1 { font-size: 48rpx; margin: 16rpx 0 8rpx; }
 .slo { font-size: 24rpx; color: var(--muted); margin-bottom: 60rpx; text-align: center; }
-.field { width: 100%; gap: 16rpx; }
-.field-ic { width: 56rpx; height: 56rpx; border-radius: 50%; background: var(--y-soft); display: flex; align-items: center; justify-content: center; flex: 0 0 auto; overflow: hidden; }
-.field-ic image { width: 32rpx !important; height: 32rpx !important; display: block; }
-.seg { display: flex; width: 100%; gap: 16rpx; margin-bottom: 20rpx; }
-.seg text { flex: 1; text-align: center; padding: 14rpx; font-size: 26rpx; border-radius: 999rpx; background: #FFF; border: 1rpx solid var(--line); color: var(--muted); }
-.seg text.on { background: var(--y2); border-color: var(--y2); color: #FFF; font-weight: 400; }
+.field { width: 100%; }
+.seg { display: flex; width: 100%; background: #EFE8DA; border-radius: 999rpx; padding: 6rpx; margin-bottom: 20rpx; }
+.seg text { flex: 1; text-align: center; padding: 14rpx; font-size: 26rpx; border-radius: 999rpx; }
+.seg text.on { background: #FFF; font-weight: 700; box-shadow: var(--shadow); }
 .code-row { display: flex; align-items: center; width: 100%; gap: 12rpx; }
 .code-row .field { flex: 1; }
 .code-btn { font-size: 24rpx; color: var(--y2); white-space: nowrap; }
