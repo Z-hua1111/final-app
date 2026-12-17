@@ -1,29 +1,33 @@
 <template>
 	<view class="page adopt-page">
-		<!-- 渐变头部，与首页风格统一 -->
+		<!-- 顶部窄黄区，与首页顶部黄区高度和水印语言一致 -->
 		<view class="hero">
+			<image class="hero-watermark" src="/static/icons/paw.svg" mode="aspectFit"></image>
 			<view class="hero-row">
-				<text class="paw">🐾</text>
+				<image class="title-paw" src="/static/icons/map-paw.svg" mode="aspectFit"></image>
 				<view class="grow">
 					<h2 class="title">待领养</h2>
-					<p class="sub">给它们一个家，从认识开始</p>
+					<p class="sub">2 只毛孩子等待领养 · 3 只已找到家</p>
 				</view>
-			</view>
-			<!-- 分类筛选 -->
-			<view class="filter">
-				<text v-for="t in types" :key="t" class="chip" :class="{ on: state.adoptType === t }" @click="state.adoptType = t">{{ t }}</text>
 			</view>
 		</view>
 
-		<!-- 结果统计 -->
-		<view class="stat-bar">
-			<text>共 {{ filtered.length }} 位毛孩子正在等待一个家</text>
+		<!-- 分类筛选：放在黄区下方的白色区域 -->
+		<view class="filter">
+			<text v-for="t in types" :key="t" class="chip" :class="{ on: state.adoptType === t }" @click="state.adoptType = t">{{ t }}</text>
 		</view>
 
 		<view class="grid2">
 			<animal-card v-for="a in filtered" :key="a.id" :animal="a" @click="go('/pages/animal/animal?id=' + a.id)" />
 		</view>
 		<view v-if="filtered.length === 0" class="empty muted">该分类暂无待领养动物</view>
+
+		<view class="guide-card" @click="goMap">
+			<view class="guide-icon">
+				<image src="/static/icons/map-paw.svg" mode="aspectFit"></image>
+			</view>
+			<view class="guide-text">没找到合适的？去救助地图看看附近待救助的毛孩子 <text class="guide-arrow">→</text></view>
+		</view>
 		<view style="height:140rpx"></view>
 	</view>
 </template>
@@ -52,22 +56,28 @@ export default {
 				console.warn('[领养] 动物列表改用本地数据：', e.message)
 			}
 		},
-		go(url) { uni.navigateTo({ url }) }
+		go(url) { uni.navigateTo({ url }) },
+		goMap() { uni.switchTab({ url: '/pages/map/map' }) }
 	}
 }
 </script>
 
 <style scoped>
 .adopt-page { background: var(--bg); }
-.hero { background: linear-gradient(180deg,#FFE9A8,#FFF6DF); padding: 60rpx 28rpx 34rpx; border-radius: 0 0 36rpx 36rpx; }
-.hero-row { display: flex; align-items: center; gap: 16rpx; }
-.paw { font-size: 48rpx; line-height: 1; }
-.title { font-size: 40rpx; margin: 0; line-height: 1.2; }
+.hero { position: relative; overflow: hidden; background: #FFF4DC; padding: 48rpx 28rpx 56rpx; border-radius: 0 0 36rpx 36rpx; }
+.hero-watermark { position: absolute; right: 16rpx; top: 58%; width: 168rpx; height: 168rpx; opacity: 0.2; }
+.hero-row { position: relative; z-index: 1; display: flex; align-items: center; gap: 16rpx; }
+.title-paw { width: 28rpx; height: 28rpx; opacity: 0.65; flex: 0 0 auto; }
+.title { font-size: 38rpx; margin: 0; line-height: 1.2; font-weight: 700; }
 .sub { font-size: 24rpx; color: #8C8272; margin: 8rpx 0 0; }
-.filter { display: flex; gap: 16rpx; margin-top: 30rpx; }
-.filter .chip { background: rgba(255,255,255,.9); border-color: rgba(255,226,160,.9); }
-.filter .chip.on { background: var(--y); border-color: var(--y); color: #4A3808; font-weight: 700; }
-.stat-bar { display: flex; align-items: center; margin: 26rpx 30rpx 18rpx; font-size: 24rpx; color: #8C8272; }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16rpx; margin: 0 28rpx; }
+.filter { display: flex; gap: 16rpx; margin: 24rpx 28rpx 0; }
+.filter .chip { padding: 12rpx 28rpx; border-radius: 999rpx; background: #FFF; border: 1rpx solid var(--line); color: var(--muted); font-size: 24rpx; }
+.filter .chip.on { background: var(--y2); border-color: var(--y2); color: #FFF; font-weight: 400; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16rpx; margin: 24rpx 28rpx 0; }
+.guide-card { display: flex; align-items: center; gap: 18rpx; margin: 24rpx 28rpx 0; background: #FFF; border: 1rpx solid var(--line); border-radius: 24rpx; padding: 24rpx; box-shadow: var(--shadow); }
+.guide-icon { width: 72rpx; height: 72rpx; border-radius: 50%; background: var(--y-soft); display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+.guide-icon image { width: 44rpx; height: 44rpx; }
+.guide-text { flex: 1; min-width: 0; font-size: 26rpx; color: var(--text); line-height: 1.5; }
+.guide-arrow { color: var(--y2); font-weight: 400; }
 .empty { text-align: center; padding: 60rpx 0; }
 </style>

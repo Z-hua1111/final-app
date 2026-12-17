@@ -62,7 +62,7 @@
 
 		<!-- 紧急求助 -->
 		<view class="sec-h">
-			<view class="sec-title"><image class="sec-paw" src="/static/icons/paw.svg" mode="aspectFit"></image><h2>紧急求助</h2></view><text class="more" @click="switchTo('/pages/map/map')">地图查看 ›</text>
+			<view class="sec-title"><image class="sec-paw" src="/static/icons/map-paw.svg" mode="aspectFit"></image><h2>紧急求助</h2></view><text class="more" @click="switchTo('/pages/map/map')">地图查看 ›</text>
 		</view>
 		<scroll-view scroll-x class="hscroll">
 			<view v-for="a in urgent" :key="a.id" class="hcard" @click="go('/pages/animal/animal?id=' + a.id)">
@@ -81,7 +81,7 @@
 
 		<!-- 附近待领养 -->
 		<view class="sec-h">
-			<view class="sec-title"><image class="sec-paw" src="/static/icons/paw.svg" mode="aspectFit"></image><h2>附近待领养</h2></view><text class="more" @click="switchTo('/pages/adopt/adopt')">查看全部 ›</text>
+			<view class="sec-title"><image class="sec-paw" src="/static/icons/map-paw.svg" mode="aspectFit"></image><h2>附近待领养</h2></view><text class="more" @click="switchTo('/pages/adopt/adopt')">查看全部 ›</text>
 		</view>
 		<view class="grid2">
 			<animal-card v-for="a in adoptable" :key="a.id" :animal="a" @click="go('/pages/animal/animal?id=' + a.id)" />

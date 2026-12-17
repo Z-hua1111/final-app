@@ -1,7 +1,8 @@
 <template>
 	<view class="page mine-page">
 		<view class="hero" @click="openLogin">
-			<view class="avatar"><image class="avatar-ic" src="/static/icons/paw.svg" mode="aspectFit"></image></view>
+			<image class="hero-watermark" src="/static/icons/paw.svg" mode="aspectFit"></image>
+			<view class="avatar"><image class="avatar-ic" src="/static/icons/map-paw.svg" mode="aspectFit"></image></view>
 			<view class="grow">
 				<view class="nm">{{ state.loggedIn ? ('星友 · ' + (state.user && state.user.nickname ? state.user.nickname : '小星')) : '点击登录' }}</view>
 				<view class="role">{{ roleText }}</view>
@@ -20,54 +21,53 @@
 			<view class="cert-banner-s">认证编号 XQ-{{ state.role.toUpperCase() }}-2026</view>
 		</view>
 
-		<view class="sec-label">我的</view>
+		<view class="sec-label"><h2>我的</h2></view>
 		<view class="card menu">
 			<view class="menu-item" @click="go('/pages/listPage/listPage?type=report')">
-				<view class="mi-ic i-report"><image class="mi-img" src="/static/icons/report.svg" mode="aspectFit"></image></view>
-				<view class="grow">我的上报</view>
-				<text class="cnt">{{ reportCount }}</text><text class="arrow">›</text>
+				<view class="mi-ic"><image class="mi-img" src="/static/icons/report.svg" mode="aspectFit"></image></view>
+				<view class="grow">我的上报 <text class="cnt">{{ reportCount }}</text></view>
+				<text class="arrow">›</text>
 			</view>
 			<view class="menu-item" @click="go('/pages/listPage/listPage?type=fav')">
-				<view class="mi-ic i-fav"><image class="mi-img" src="/static/icons/heart.svg" mode="aspectFit"></image></view>
-				<view class="grow">我的收藏</view>
-				<text class="cnt">{{ state.fav.length }}</text><text class="arrow">›</text>
+				<view class="mi-ic"><image class="mi-img" src="/static/icons/heart.svg" mode="aspectFit"></image></view>
+				<view class="grow">我的收藏 <text class="cnt">{{ state.fav.length }}</text></view>
+				<text class="arrow">›</text>
 			</view>
 			<view class="menu-item" @click="go('/pages/archives/archives')">
-				<view class="mi-ic i-arch"><image class="mi-img" src="/static/icons/book.svg" mode="aspectFit"></image></view>
+				<view class="mi-ic"><image class="mi-img" src="/static/icons/book.svg" mode="aspectFit"></image></view>
 				<view class="grow">我的档案</view>
 				<text class="arrow">›</text>
 			</view>
 			<view class="menu-item" @click="go('/pages/applyResult/applyResult')">
-				<view class="mi-ic i-apply"><image class="mi-img" src="/static/icons/target.svg" mode="aspectFit"></image></view>
-				<view class="grow">我的申请</view>
-				<text class="cnt">{{ applyCount }}</text><text class="arrow">›</text>
+				<view class="mi-ic"><image class="mi-img" src="/static/icons/target.svg" mode="aspectFit"></image></view>
+				<view class="grow">我的申请 <text class="cnt">{{ applyCount }}</text></view>
+				<text class="arrow">›</text>
 			</view>
 		</view>
 
-		<view class="sec-label">更多</view>
+		<view class="sec-label"><h2>更多</h2></view>
 		<view class="card menu">
 			<view class="menu-item" @click="go('/pages/visit/visit')">
-				<view class="mi-ic i-visit"><image class="mi-img" src="/static/icons/calendar.svg" mode="aspectFit"></image></view>
+				<view class="mi-ic"><image class="mi-img" src="/static/icons/calendar.svg" mode="aspectFit"></image></view>
 				<view class="grow">回访打卡</view><text class="arrow">›</text>
 			</view>
 			<view v-if="isOrg" class="menu-item" @click="go('/pages/org/org')">
-				<view class="mi-ic i-org"><image class="mi-img" src="/static/icons/building.svg" mode="aspectFit"></image></view>
+				<view class="mi-ic"><image class="mi-img" src="/static/icons/building.svg" mode="aspectFit"></image></view>
 				<view class="grow">机构工作台</view><text class="arrow">›</text>
 			</view>
 			<view class="menu-item" @click="openHelp">
-				<view class="mi-ic i-help"><image class="mi-img" src="/static/icons/chat.svg" mode="aspectFit"></image></view>
+				<view class="mi-ic"><image class="mi-img" src="/static/icons/chat.svg" mode="aspectFit"></image></view>
 				<view class="grow">帮助与反馈</view><text class="arrow">›</text>
 			</view>
 		</view>
 
 		<view v-if="state.loggedIn" class="card menu">
 			<view class="menu-item" @click="doLogout">
-				<view class="mi-ic i-out"><image class="mi-img" src="/static/icons/logout.svg" mode="aspectFit"></image></view>
+				<view class="mi-ic"><image class="mi-img" src="/static/icons/logout.svg" mode="aspectFit"></image></view>
 				<view class="grow">退出登录</view><text class="arrow">›</text>
 			</view>
 		</view>
 
-		<view class="ver" @click="checkVersion">版本 V{{ version }}</view>
 		<view style="height:140rpx"></view>
 	</view>
 </template>
@@ -76,7 +76,7 @@
 import { state, logout, toast, loadFavorites } from '@/store/index.js'
 import { fetchMyApplications, fetchMyReports } from '@/utils/api.js'
 export default {
-	data() { return { state, applyCount: 0, reportCount: 0, archiveCount: 0, version: '1.0.0' } },
+	data() { return { state, applyCount: 0, reportCount: 0, archiveCount: 0 } },
 	computed: {
 		roleText() {
 			if (!this.state.loggedIn) return '游客'
@@ -98,18 +98,8 @@ export default {
 	onShow() {
 		this.loadApply()
 		loadFavorites()
-		this.readVersion()
 	},
 	methods: {
-		readVersion() {
-			try {
-				const info = uni.getSystemInfoSync()
-				if (info && info.appVersion) this.version = info.appVersion
-			} catch (e) {}
-		},
-		checkVersion() {
-			toast('已是最新版本 V' + this.version)
-		},
 		openCert() {
 			if (!this.state.loggedIn) { uni.navigateTo({ url: '/pages/login/login' }); return }
 			if (this.state.auth === 'done') { toast('已完成认证'); return }
@@ -180,11 +170,13 @@ export default {
 
 <style scoped>
 .mine-page { padding-bottom: 0; }
-.hero { display: flex; align-items: center; gap: 20rpx; background: linear-gradient(180deg,#FFE9A8,#FFF6DF); padding: 120rpx 28rpx 44rpx; border-radius: 0 0 32rpx 32rpx; }
-.avatar { width: 110rpx; height: 110rpx; border-radius: 50%; background: linear-gradient(135deg,#FFEFCE,#FFD37F); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 4rpx rgba(255,255,255,.6); }
+.hero { position: relative; overflow: hidden; display: flex; align-items: center; gap: 20rpx; background: #FFF4DC; padding: 48rpx 28rpx 56rpx; border-radius: 0 0 36rpx 36rpx; }
+.hero-watermark { position: absolute; right: 16rpx; top: 58%; width: 168rpx; height: 168rpx; opacity: 0.2; }
+.hero > *:not(.hero-watermark) { position: relative; z-index: 1; }
+.avatar { width: 110rpx; height: 110rpx; border-radius: 50%; background: var(--y-soft); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 4rpx rgba(255,255,255,.6); }
 .avatar-ic { width: 58rpx; height: 58rpx; }
-.nm { font-size: 32rpx; font-weight: 700; }
-.role { font-size: 22rpx; color: #8C8272; margin-top: 8rpx; }
+.nm { font-size: 38rpx; font-weight: 700; line-height: 1.2; }
+.role { font-size: 22rpx; font-weight: 400; color: #8C8272; margin-top: 8rpx; }
 .tag.link { background: rgba(255,255,255,.9); color: #B4782A; border: 1rpx solid #F0D6A6; font-weight: 600; }
 .cert-banner { margin: 24rpx 28rpx 0; padding: 24rpx; background: #F5F2EC; border: 1rpx solid var(--line); border-radius: 18rpx; }
 .cert-banner.done { background: linear-gradient(135deg,#EAF7F0,#FFF); border-color: #CBE9D8; }
@@ -192,20 +184,13 @@ export default {
 .cert-banner.done .cert-banner-t { color: #3FA269; }
 .cert-banner-s { font-size: 22rpx; color: var(--muted); margin-top: 8rpx; }
 .cert-banner .btn { margin-top: 16rpx; }
-.sec-label { margin: 28rpx 34rpx 8rpx; font-size: 22rpx; color: #B3AEA3; letter-spacing: 2rpx; }
+.sec-label { display: flex; align-items: center; gap: 10rpx; margin: 28rpx 34rpx 8rpx; }
+.sec-label h2 { font-size: 30rpx; font-weight: 700; color: var(--text); margin: 0; }
 .menu { padding: 0; overflow: hidden; }
-/* 菜单图标：圆角浅色底 + 线性扁平图标 */
-.mi-ic { width: 66rpx; height: 66rpx; border-radius: 22rpx; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
-.mi-img { width: 34rpx; height: 34rpx; }
-.i-report { background: linear-gradient(135deg,#FFF2EA,#FFDCCE); }
-.i-fav { background: linear-gradient(135deg,#FFF1F1,#FFDADA); }
-.i-arch { background: linear-gradient(135deg,#EEF4FF,#DCE7FB); }
-.i-apply { background: linear-gradient(135deg,#FBF4E6,#F0E3C8); }
-.i-visit { background: linear-gradient(135deg,#F1F8F0,#DCEDDF); }
-.i-org { background: linear-gradient(135deg,#FAF4E8,#EFE2C9); }
-.i-help { background: linear-gradient(135deg,#F4F3F8,#E7E5ED); }
-.i-out { background: linear-gradient(135deg,#F6F5F2,#E8E5DD); }
-.cnt { font-size: 24rpx; color: #B6B1A5; margin-right: 6rpx; }
-.ver { margin: 36rpx 0 0; text-align: center; font-size: 22rpx; color: #BFB9AC; letter-spacing: 1rpx; }
+/* 菜单图标：统一圆形浅黄底 + 琥珀线性图标 */
+.mi-ic { width: 72rpx; height: 72rpx; border-radius: 50%; background: var(--y-soft); flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
+.mi-img { width: 44rpx; height: 44rpx; }
+.menu-item .grow { font-size: 26rpx; color: var(--text); }
+.cnt { font-size: 24rpx; color: #B6B1A5; margin-left: 6rpx; }
 .menu .menu-item:last-child { border-bottom: none; }
 </style>
