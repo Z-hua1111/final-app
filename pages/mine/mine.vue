@@ -1,7 +1,7 @@
 <template>
 	<view class="page mine-page">
 		<view class="hero" @click="openLogin">
-			<image class="hero-watermark" src="/static/icons/paw.svg" mode="aspectFit"></image>
+			<view class="hero-watermark"><image src="/static/icons/paw.svg" mode="aspectFit"></image></view>
 			<view class="avatar"><image class="avatar-ic" src="/static/icons/map-paw.svg" mode="aspectFit"></image></view>
 			<view class="grow">
 				<view class="nm">{{ state.loggedIn ? ('星友 · ' + (state.user && state.user.nickname ? state.user.nickname : '小星')) : '点击登录' }}</view>
@@ -171,10 +171,11 @@ export default {
 <style scoped>
 .mine-page { padding-bottom: 0; }
 .hero { position: relative; overflow: hidden; display: flex; align-items: center; gap: 20rpx; background: #FFF4DC; padding: 48rpx 28rpx 56rpx; border-radius: 0 0 36rpx 36rpx; }
-.hero-watermark { position: absolute; right: 16rpx; top: 58%; width: 168rpx; height: 168rpx; opacity: 0.2; }
+.hero-watermark { position: absolute; right: 16rpx; top: 58%; width: 168rpx !important; height: 168rpx !important; opacity: 0.2; }
+.hero-watermark image { width: 100% !important; height: 100% !important; display: block; }
 .hero > *:not(.hero-watermark) { position: relative; z-index: 1; }
-.avatar { width: 110rpx; height: 110rpx; border-radius: 50%; background: var(--y-soft); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 4rpx rgba(255,255,255,.6); }
-.avatar-ic { width: 58rpx; height: 58rpx; }
+.avatar { width: 110rpx; height: 110rpx; border-radius: 50%; background: var(--y-soft); display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: inset 0 0 0 4rpx rgba(255,255,255,.6); }
+.avatar-ic { width: 58rpx !important; height: 58rpx !important; display: block; }
 .nm { font-size: 38rpx; font-weight: 700; line-height: 1.2; }
 .role { font-size: 22rpx; font-weight: 400; color: #8C8272; margin-top: 8rpx; }
 .tag.link { background: rgba(255,255,255,.9); color: #B4782A; border: 1rpx solid #F0D6A6; font-weight: 600; }
@@ -188,8 +189,8 @@ export default {
 .sec-label h2 { font-size: 30rpx; font-weight: 700; color: var(--text); margin: 0; }
 .menu { padding: 0; overflow: hidden; }
 /* 菜单图标：统一圆形浅黄底 + 琥珀线性图标 */
-.mi-ic { width: 72rpx; height: 72rpx; border-radius: 50%; background: var(--y-soft); flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
-.mi-img { width: 44rpx; height: 44rpx; }
+.mi-ic { width: 72rpx; height: 72rpx; border-radius: 50%; background: var(--y-soft); flex: 0 0 auto; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.mi-img { width: 44rpx !important; height: 44rpx !important; display: block; }
 .menu-item .grow { font-size: 26rpx; color: var(--text); }
 .cnt { font-size: 24rpx; color: #B6B1A5; margin-left: 6rpx; }
 .menu .menu-item:last-child { border-bottom: none; }

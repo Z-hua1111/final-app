@@ -2,7 +2,7 @@
 	<view class="page home">
 		<!-- 顶部区域 -->
 		<view class="hero">
-			<image class="hero-watermark" src="/static/icons/paw.svg" mode="aspectFit"></image>
+			<view class="hero-watermark"><image src="/static/icons/paw.svg" mode="aspectFit"></image></view>
 			<view class="hero-top">
 				<view class="hero-loc" @click="refreshLocation">
 					<image class="i-pin" src="/static/icons/pin.svg" mode="aspectFit"></image>
@@ -62,7 +62,7 @@
 
 		<!-- 紧急求助 -->
 		<view class="sec-h">
-			<view class="sec-title"><image class="sec-paw" src="/static/icons/map-paw.svg" mode="aspectFit"></image><h2>紧急求助</h2></view><text class="more" @click="switchTo('/pages/map/map')">地图查看 ›</text>
+			<view class="sec-title"><view class="sec-paw"><image src="/static/icons/map-paw.svg" mode="aspectFit"></image></view><h2>紧急求助</h2></view><text class="more" @click="switchTo('/pages/map/map')">地图查看 ›</text>
 		</view>
 		<scroll-view scroll-x class="hscroll">
 			<view v-for="a in urgent" :key="a.id" class="hcard" @click="go('/pages/animal/animal?id=' + a.id)">
@@ -81,7 +81,7 @@
 
 		<!-- 附近待领养 -->
 		<view class="sec-h">
-			<view class="sec-title"><image class="sec-paw" src="/static/icons/map-paw.svg" mode="aspectFit"></image><h2>附近待领养</h2></view><text class="more" @click="switchTo('/pages/adopt/adopt')">查看全部 ›</text>
+			<view class="sec-title"><view class="sec-paw"><image src="/static/icons/map-paw.svg" mode="aspectFit"></image></view><h2>附近待领养</h2></view><text class="more" @click="switchTo('/pages/adopt/adopt')">查看全部 ›</text>
 		</view>
 		<view class="grid2">
 			<animal-card v-for="a in adoptable" :key="a.id" :animal="a" @click="go('/pages/animal/animal?id=' + a.id)" />
@@ -192,37 +192,39 @@ export default {
 <style scoped>
 .home { padding-bottom: 0; }
 .hero { position: relative; overflow: hidden; background: #FFF4DC; padding: 48rpx 28rpx 56rpx; border-radius: 0 0 36rpx 36rpx; }
-.hero-watermark { position: absolute; right: 16rpx; top: 58%; width: 168rpx; height: 168rpx; opacity: 0.2; }
+.hero-watermark { position: absolute; right: 16rpx; top: 58%; width: 168rpx !important; height: 168rpx !important; opacity: 0.2; }
+.hero-watermark image { width: 100% !important; height: 100% !important; display: block; }
 .hero-top, .hello, .sub { position: relative; z-index: 1; }
 .hero-top { display: flex; align-items: center; justify-content: space-between; }
 .hero-loc { display: flex; align-items: center; gap: 8rpx; font-size: 22rpx; font-weight: 700; min-width: 0; flex: 1; padding: 6rpx 0; color: #7D7364; }
 .loc-txt { line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.i-pin { width: 28rpx; height: 28rpx; flex: 0 0 auto; }
+.i-pin { width: 28rpx !important; height: 28rpx !important; flex: 0 0 auto; }
 .hero-actions { display: flex; align-items: center; gap: 18rpx; flex: 0 0 auto; }
 .bell { width: 44rpx; height: 44rpx; position: relative; display: flex; align-items: center; justify-content: center; }
-.i-bell { width: 38rpx; height: 38rpx; }
+.i-bell { width: 38rpx !important; height: 38rpx !important; display: block; }
 .bell i { position: absolute; right: 2rpx; top: 2rpx; width: 14rpx; height: 14rpx; background: #8A6A12; border-radius: 50%; }
 .hello { font-size: 38rpx; font-weight: 700; margin: 24rpx 0 6rpx; }
 .sub { font-size: 24rpx; color: #8C8272; margin: 0; }
 .search-card { position: relative; z-index: 2; margin: -32rpx 28rpx 0; background: #FFF; border: 1rpx solid var(--line); border-radius: 999rpx; padding: 12rpx 16rpx 12rpx 24rpx; box-shadow: var(--shadow); }
 .search { display: flex; align-items: center; gap: 12rpx; background: transparent; border-radius: 999rpx; padding: 0; }
-.i-search { width: 30rpx; height: 30rpx; flex: 0 0 auto; }
+.i-search { width: 30rpx !important; height: 30rpx !important; flex: 0 0 auto; display: block; }
 .search input { flex: 1; font-size: 26rpx; }
 .ph { color: #B9B0A0; }
 .search-action { flex: 0 0 auto; color: #5A4630; font-size: 26rpx; font-weight: 400; }
 .quick { display: flex; gap: 12rpx; margin: 24rpx 28rpx 0; background: #FFF; border: 1rpx solid var(--line); border-radius: 24rpx; padding: 24rpx 12rpx; box-shadow: var(--shadow); }
 .q { flex: 1; background: transparent; border-radius: 18rpx; padding: 12rpx 8rpx; text-align: center; box-shadow: none; }
 .q .chip { display: flex; width: 72rpx; height: 72rpx; border-radius: 50%; align-items: center; justify-content: center; margin: 0 auto 10rpx; background: var(--y-soft); }
-.q .chip-img { width: 44rpx; height: 44rpx; }
+.q .chip-img { width: 44rpx !important; height: 44rpx !important; display: block; }
 .q-label { display: block; font-size: 24rpx; line-height: 1.3; font-weight: 400; }
 .q-desc { display: block; font-size: 22rpx; line-height: 1.35; color: #7D7364; margin-top: 4rpx; }
 .notice-sec { margin-bottom: 12rpx; }
 .notice-title, .sec-title { display: flex; align-items: center; gap: 10rpx; }
-.sec-paw { width: 28rpx; height: 28rpx; opacity: 0.65; }
+.sec-paw { width: 28rpx !important; height: 28rpx !important; opacity: 0.65; flex: 0 0 auto; }
+.sec-paw image { width: 100% !important; height: 100% !important; display: block; }
 .carousel { margin: 0 28rpx; background: #FFF; border: 1rpx solid var(--line); border-radius: 18rpx; padding: 20rpx 24rpx 16rpx; box-shadow: var(--shadow); }
 .notice-swiper { height: 118rpx; }
 .notice-content { display: flex; align-items: center; gap: 16rpx; height: 100%; }
-.notice-star { width: 30rpx; height: 30rpx; flex: 0 0 auto; }
+.notice-star { width: 30rpx !important; height: 30rpx !important; flex: 0 0 auto; display: block; }
 .notice-text { flex: 1; min-width: 0; }
 .ct { font-size: 26rpx; font-weight: 400; margin-top: 4rpx; }
 .cd { font-size: 22rpx; color: #8C8272; margin-top: 8rpx; line-height: 1.5; }
