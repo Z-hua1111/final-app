@@ -75,9 +75,13 @@
 	.btn.block { display: flex; width: 100%; }
 
 	/* ============ 区块标题 ============ */
-	.sec-h { display: flex; align-items: center; justify-content: space-between; margin: 28rpx 28rpx 16rpx; }
-	.sec-h h2, .sec-h .h2 { font-size: 30rpx; font-weight: 700; margin: 0; }
+	.sec-h { display: flex; align-items: center; justify-content: space-between; margin: 28rpx 28rpx 16rpx; border: none; }
+	.sec-h h2, .sec-h .h2 { font-size: 30rpx; font-weight: 700; margin: 0; border: none; border-bottom: none; text-decoration: none; }
 	.sec-h .more { font-size: 24rpx; color: var(--y2); }
+
+	/* 首页横向卡片列表隐藏滚动条，避免出现一条黑线 */
+	.hscroll .uni-scroll-view::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+	.hscroll .uni-scroll-view { scrollbar-width: none; }
 
 	/* ============ 表单 ============ */
 	.field { display: flex; align-items: center; gap: 16rpx; height: 88rpx; background: #FFF;

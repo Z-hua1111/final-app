@@ -34,7 +34,6 @@
 					<span v-else v-html="q[0]"></span>
 				</b>
 				<text class="q-label">{{ q[1] }}</text>
-				<text class="q-desc">{{ q[3] }}</text>
 			</view>
 		</view>
 
@@ -73,7 +72,6 @@
 				<view class="grow">
 					<view class="hname">{{ a.name }} · {{ a.type }}</view>
 					<view class="muted clip">{{ a.desc }}…</view>
-						<view class="muted hloc">{{ (a.loc || '').split(' · ')[0] }}</view>
 					<view style="margin-top:8rpx"><text class="tag r">紧急</text></view>
 				</view>
 			</view>
@@ -103,10 +101,10 @@ export default {
 			keyword: '',
 			pendingReports: 0,
 			quicks: [
-				['/static/icons/quick-report.svg', '一键上报', '/pages/report/report?mode=quick', '发现流浪动物'],
-				['/static/icons/quick-supply.svg', '物资互助', '/pages/supply/supply', '捐赠或申请物资'],
-				['/static/icons/quick-book.svg', '科普中心', '/pages/educate/educate', '科普救助知识'],
-				['/static/icons/quick-quiz.svg', '领养问答', '/pages/scene/scene', '领养相关咨询']
+				['/static/icons/quick-report.svg', '一键上报', '/pages/report/report?mode=quick'],
+				['/static/icons/quick-supply.svg', '物资互助', '/pages/supply/supply'],
+				['/static/icons/quick-book.svg', '科普中心', '/pages/educate/educate'],
+				['/static/icons/quick-quiz.svg', '领养问答', '/pages/scene/scene']
 			]
 		}
 	},
@@ -114,7 +112,7 @@ export default {
 		urgent() { return [this.animals[4], this.animals[1]].filter(Boolean) },
 		adoptable() { return this.animals.filter(a => a.status === '待领养') },
 		totalUnread() { return Number(this.state.chatUnread || 0) + Number(this.state.msgUnread || 0) },
-		subtitle() { return `${this.adoptable.length} 只动物待领养 · ${this.pendingReports} 条上报待处理` },
+		subtitle() { return '救助、领养、陪伴,从这里开始' },
 		cityText() {
 			// 有真实定位就显示到区县级（如 桂林市灵川县），还没定位完就显示占位文案
 			if (this.state.city) return this.state.city
@@ -211,12 +209,11 @@ export default {
 .search input { flex: 1; font-size: 26rpx; }
 .ph { color: #B9B0A0; }
 .search-action { flex: 0 0 auto; color: #5A4630; font-size: 26rpx; font-weight: 400; }
-.quick { display: flex; gap: 12rpx; margin: 24rpx 28rpx 0; background: #FFF; border: 1rpx solid var(--line); border-radius: 24rpx; padding: 24rpx 12rpx; box-shadow: var(--shadow); }
-.q { flex: 1; background: transparent; border-radius: 18rpx; padding: 12rpx 8rpx; text-align: center; box-shadow: none; }
-.q .chip { display: flex; width: 72rpx; height: 72rpx; border-radius: 50%; align-items: center; justify-content: center; margin: 0 auto 10rpx; background: var(--y-soft); }
+.quick { display: flex; align-items: center; gap: 12rpx; margin: 24rpx 28rpx 0; background: #FFF; border: 1rpx solid var(--line); border-radius: 24rpx; padding: 20rpx 12rpx; box-shadow: var(--shadow); }
+.q { flex: 1; background: transparent; border-radius: 18rpx; padding: 4rpx 8rpx; text-align: center; box-shadow: none; }
+.q .chip { display: flex; width: 72rpx; height: 72rpx; border-radius: 50%; align-items: center; justify-content: center; margin: 0 auto 8rpx; background: var(--y-soft); }
 .q .chip-img { width: 44rpx !important; height: 44rpx !important; display: block; }
 .q-label { display: block; font-size: 24rpx; line-height: 1.3; font-weight: 400; }
-.q-desc { display: block; font-size: 22rpx; line-height: 1.35; color: #7D7364; margin-top: 4rpx; }
 .notice-sec { margin-bottom: 12rpx; }
 .notice-title, .sec-title { display: flex; align-items: center; gap: 10rpx; }
 .sec-paw { width: 28rpx !important; height: 28rpx !important; opacity: 0.65; flex: 0 0 auto; }
@@ -236,8 +233,8 @@ export default {
 .thumb { width: 150rpx; height: 150rpx; border-radius: 14rpx; display: flex; align-items: center; justify-content: center; font-size: 76rpx; flex: 0 0 auto; overflow: hidden; }
 .thumb-img { width: 100%; height: 100%; border-radius: 14rpx; }
 .hname { font-size: 26rpx; font-weight: 400; }
-.sec-h .more { font-weight: 400; color: var(--y2); }
-.hloc { margin-top: 8rpx; }
+.sec-title h2 { border: none; border-bottom: none; text-decoration: none; line-height: 1.2; }
+.sec-h .more { font-weight: 400; color: #ACACAC; }
 .clip { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16rpx; margin: 0 28rpx; }
 .loc-txt.loading { color: #8C8272; font-weight: 500; }
