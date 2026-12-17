@@ -1,6 +1,5 @@
 <template>
 	<view class="page">
-		<view class="pad"><text class="muted">领养后回访打卡 · 记录毛孩子的近况</text></view>
 		<view v-for="v in visits" :key="v.t" class="card visit">
 			<view class="row"><view class="badge">{{ v.t }}</view><b>{{ v.title }}</b><view class="grow"></view><status-tag :status="v.done ? '已完成' : '待打卡'" /></view>
 			<view class="muted">{{ v.desc }}</view>
@@ -19,4 +18,12 @@ export default { data() { return { visits: [
 <style scoped>
 .visit .muted { margin: 12rpx 0; font-size: 24rpx; }
 .badge { background: var(--y-soft); color: #8A6A12; border-radius: 10rpx; padding: 8rpx 14rpx; font-size: 22rpx; }
+.visit .btn.y {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	line-height: 1;
+	min-width: 160rpx;
+}
 </style>
