@@ -76,9 +76,9 @@ export const ledger = [
 
 /* ============ 消息 / 公告 ============ */
 export const messages = [
-	{ id: 'm1', ic: '📍', type: '上报接单', title: '你的上报已被志愿者接单', desc: '「受伤猫咪上报点」已由志愿者阿琳接单。', time: '10 分钟前' },
-	{ id: 'm2', ic: '💖', type: '领养进度', title: '领养申请进入回访阶段', desc: '你对小橘的领养申请已通过初审。', time: '2 小时前' },
-	{ id: 'm3', ic: '📦', type: '物资到账', title: '捐赠物资已确认入库', desc: '你捐赠的猫粮已由社区救助站签收。', time: '昨天' }
+	{ id: 'm1', icon: '/static/icons/report.svg', type: '上报接单', title: '你的上报已被志愿者接单', desc: '「受伤猫咪上报点」已由志愿者阿琳接单。', time: '10 分钟前' },
+	{ id: 'm2', icon: '/static/icons/heart.svg', type: '领养进度', title: '领养申请进入回访阶段', desc: '你对小橘的领养申请已通过初审。', time: '2 小时前' },
+	{ id: 'm3', icon: '/static/icons/package.svg', type: '物资到账', title: '捐赠物资已确认入库', desc: '你捐赠的猫粮已由社区救助站签收。', time: '昨天' }
 ]
 export const notices = [
 	{ t: '线下领养日 · 本周六 14:00', d: '七星区七星路社区活动中心，3 只猫狗现场互动，欢迎围观。' },

@@ -1,7 +1,7 @@
 <template>
 	<view class="page chatlist">
 		<view v-if="!state.loggedIn" class="empty">
-			<text class="empty-ic">💬</text>
+			<view class="empty-ic"><image src="/static/icons/chat.svg" mode="aspectFit"></image></view>
 			<text>登录后即可查看消息</text>
 			<button class="btn y" @click="goLogin">去登录</button>
 		</view>
@@ -9,23 +9,28 @@
 		<block v-else>
 			<view class="entry">
 				<view class="entry-item" @click="openService">
-					<view class="entry-ic svc">🎧</view>
+					<view class="entry-ic"><image src="/static/icons/headset.svg" mode="aspectFit"></image></view>
 					<view class="grow"><b>星栖客服</b><view class="muted">咨询领养、救助相关问题</view></view>
 					<text class="arrow">›</text>
 				</view>
 				<view class="entry-item" @click="goContact">
-					<view class="entry-ic">✏️</view>
+					<view class="entry-ic"><image src="/static/icons/edit.svg" mode="aspectFit"></image></view>
 					<view class="grow"><b>发起私聊</b><view class="muted">选择平台用户开始对话</view></view>
 					<text class="arrow">›</text>
 				</view>
 			</view>
 
-			<view class="sec-h"><view class="h2">最近会话</view><text class="more" @click="load">刷新</text></view>
+			<view class="sec-h">
+				<view class="sec-title"><view class="sec-paw"><image src="/static/icons/map-paw.svg" mode="aspectFit"></image></view><h2>最近会话</h2></view>
+				<text class="more" @click="load">刷新</text>
+			</view>
 			<view v-if="list.length === 0" class="empty small">还没有会话，点上面开始聊天吧</view>
 			<view v-for="c in list" :key="c.peerId" class="menu-item conv" @click="openChat(c)">
-				<view class="avatar" :class="c.peerRole === 'service' ? 'svc' : ''">{{ c.peerName.slice(0, 1) }}</view>
+				<view class="avatar" :class="c.peerRole === 'service' ? 'svc' : ''">
+					<image :src="c.peerRole === 'service' ? '/static/icons/headset.svg' : '/static/icons/user.svg'" mode="aspectFit"></image>
+				</view>
 				<view class="grow">
-					<view class="row"><b>{{ c.peerName }}</b><text v-if="c.online" class="tag g tiny">在线</text></view>
+					<view class="row"><b>{{ displayName(c.peerName) }}</b><text v-if="c.online" class="tag g tiny">在线</text></view>
 					<view class="muted ellipsis">{{ c.lastContent }}</view>
 				</view>
 				<view class="right">
@@ -61,6 +66,9 @@ export default {
 	},
 	methods: {
 		shortTime,
+		displayName(name) {
+			return (name || '').replace(/^用户\s*(\d+)$/, '用户 $1')
+		},
 		async load() {
 			if (!state.user) return
 			try {
@@ -78,7 +86,8 @@ export default {
 			uni.navigateTo({ url: '/pages/contact/contact' })
 		},
 		openChat(c) {
-			uni.navigateTo({ url: '/pages/chat/chat?peerId=' + c.peerId + '&peerName=' + encodeURIComponent(c.peerName) + '&kind=' + (c.kind || 'chat') })
+			const name = this.displayName(c.peerName)
+			uni.navigateTo({ url: '/pages/chat/chat?peerId=' + c.peerId + '&peerName=' + encodeURIComponent(name) + '&kind=' + (c.kind || 'chat') })
 		},
 		goLogin() {
 			uni.reLaunch({ url: '/pages/login/login' })
@@ -92,14 +101,18 @@ export default {
 .entry { margin: 20rpx 28rpx 8rpx; background: #fff; border-radius: 20rpx; box-shadow: var(--shadow); overflow: hidden; }
 .entry-item { display: flex; align-items: center; gap: 18rpx; padding: 24rpx; border-bottom: 1rpx solid var(--line); }
 .entry-item:last-child { border-bottom: none; }
-.entry-ic { width: 72rpx; height: 72rpx; border-radius: 20rpx; background: var(--y-soft); display: flex; align-items: center; justify-content: center; font-size: 34rpx; }
-.entry-ic.svc { background: #E8F6EE; }
+.entry-ic { width: 72rpx; height: 72rpx; border-radius: 50%; background: var(--y-soft); display: flex; align-items: center; justify-content: center; flex: 0 0 auto; overflow: hidden; }
+.entry-ic image { width: 44rpx !important; height: 44rpx !important; display: block; }
 .entry-item b { font-size: 28rpx; }
 .entry-item .muted { font-size: 22rpx; margin-top: 6rpx; }
 .arrow { color: var(--muted); font-size: 32rpx; }
+.sec-title { display: flex; align-items: center; gap: 10rpx; min-width: 0; }
+.sec-paw { width: 28rpx !important; height: 28rpx !important; opacity: 0.65; flex: 0 0 auto; }
+.sec-paw image { width: 100% !important; height: 100% !important; display: block; }
+.sec-title h2 { font-size: 30rpx; font-weight: 700; color: var(--text); margin: 0; }
 .conv { border-bottom: 1rpx solid var(--line); }
-.avatar { width: 84rpx; height: 84rpx; border-radius: 24rpx; background: var(--y-soft); color: #8A6A12; display: flex; align-items: center; justify-content: center; font-size: 32rpx; font-weight: 700; flex: 0 0 auto; }
-.avatar.svc { background: #E8F6EE; color: var(--green); }
+.avatar { width: 84rpx; height: 84rpx; border-radius: 50%; background: var(--y-soft); display: flex; align-items: center; justify-content: center; flex: 0 0 auto; overflow: hidden; }
+.avatar image { width: 44rpx !important; height: 44rpx !important; display: block; }
 .conv .row { gap: 10rpx; }
 .conv .row b { font-size: 28rpx; }
 .conv .muted { font-size: 23rpx; margin-top: 6rpx; }
@@ -108,6 +121,7 @@ export default {
 .right { display: flex; flex-direction: column; align-items: flex-end; gap: 10rpx; flex: 0 0 auto; }
 .badge { min-width: 32rpx; height: 32rpx; padding: 0 8rpx; border-radius: 999rpx; background: var(--red); color: #fff; font-size: 19rpx; display: flex; align-items: center; justify-content: center; }
 .empty { display: flex; flex-direction: column; align-items: center; gap: 20rpx; padding: 140rpx 40rpx; color: var(--muted); font-size: 26rpx; }
-.empty .empty-ic { font-size: 90rpx; }
+.empty-ic { width: 96rpx; height: 96rpx; border-radius: 50%; background: var(--y-soft); display: flex; align-items: center; justify-content: center; }
+.empty-ic image { width: 52rpx !important; height: 52rpx !important; display: block; }
 .empty.small { padding: 70rpx 40rpx; font-size: 24rpx; }
 </style>

@@ -108,7 +108,7 @@ public class ChatController {
                 c.put("peerRole", "service");
             } else {
                 User u = userMapper.selectById(peer);
-                c.put("peerName", u == null ? ("用户" + peer) : (u.getNickname() == null ? ("用户" + peer) : u.getNickname()));
+                c.put("peerName", u == null ? ("用户 " + peer) : (u.getNickname() == null ? ("用户 " + peer) : u.getNickname()));
                 c.put("peerRole", u != null && u.getRole() != null && u.getRole() == 1 ? "org" : "user");
             }
             c.put("online", ChatWebSocket.isOnline(peer));
@@ -173,7 +173,7 @@ public class ChatController {
         for (User u : userMapper.selectList(q)) {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", u.getId());
-            m.put("nickname", u.getNickname() == null ? ("用户" + u.getId()) : u.getNickname());
+            m.put("nickname", u.getNickname() == null ? ("用户 " + u.getId()) : u.getNickname());
             m.put("role", u.getRole());
             list.add(m);
         }
