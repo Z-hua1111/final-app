@@ -63,6 +63,8 @@ CREATE TABLE application (
   phone       VARCHAR(20)  NOT NULL,
   reason      TEXT,
   status      TINYINT      NOT NULL DEFAULT 0 COMMENT '0-待审核 1-通过 2-拒绝',
+  remark      VARCHAR(300) DEFAULT NULL COMMENT '审核备注',
+  review_time DATETIME     DEFAULT NULL COMMENT '审核时间',
   create_time DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_user (user_id),

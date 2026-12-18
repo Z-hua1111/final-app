@@ -166,7 +166,10 @@
 				<text class="lab">简介</text>
 				<textarea class="ta" v-model="form.intro" placeholder="现场情况、伤情、后续处理" />
 			</view>
-			<text class="btn y block" @click="save">{{ saving ? '保存中…' : '保存并关联到地图点位' }}</text>
+			<view class="sheet-foot">
+				<text class="btn y block primary" @click="save">{{ saving ? '保存中…' : '完成建档' }}</text>
+				<view class="foot-tip">保存后会自动创建动物档案，并把这条上报关联到新档案</view>
+			</view>
 		</view>
 
 		<!-- 关联已有档案 -->
@@ -301,7 +304,7 @@ export default {
 				})
 				await bindPointAnimal(this.current.rawId, animal.id)
 				this.showCreate = false
-				toast('档案已建好，已挂到这条上报上')
+				toast('建档成功，已挂到这条上报上')
 				await this.loadAudit()
 			} catch (e) {
 				toast('保存失败：' + (e.message || '未知错误'))
@@ -430,6 +433,9 @@ export default {
 /* 抽屉 */
 .mask { position: fixed; inset: 0; background: rgba(51,46,38,.42); z-index: 20; }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; background: #fff; border-radius: 28rpx 28rpx 0 0; padding: 26rpx 28rpx 36rpx; max-height: 82vh; overflow-y: auto; }
+.sheet-foot { position: sticky; bottom: 0; background: #fff; padding-top: 18rpx; }
+.sheet-foot .btn.primary { background: var(--y2); color: #fff; border-color: var(--y2); font-weight: 600; }
+.foot-tip { text-align: center; font-size: 21rpx; color: var(--muted); margin-top: 10rpx; }
 .sheet-h { display: flex; align-items: center; justify-content: space-between; font-size: 30rpx; }
 .close { font-size: 40rpx; color: #B9AF9B; line-height: 1; padding: 0 8rpx; }
 .from-line { font-size: 22rpx; color: #958B79; background: #FAF8F3; border-radius: 12rpx; padding: 14rpx 16rpx; margin: 16rpx 0 20rpx; }

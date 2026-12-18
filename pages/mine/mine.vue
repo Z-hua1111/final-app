@@ -38,7 +38,7 @@
 				<view class="grow">我的档案</view>
 				<text class="arrow">›</text>
 			</view>
-			<view class="menu-item" @click="go('/pages/applyResult/applyResult')">
+			<view class="menu-item" @click="go('/pages/listPage/listPage?type=apply')">
 				<view class="mi-ic"><image class="mi-img" src="/static/icons/target.svg" mode="aspectFit"></image></view>
 				<view class="grow">我的申请 <text class="cnt">{{ applyCount }}</text></view>
 				<text class="arrow">›</text>

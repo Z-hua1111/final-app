@@ -9,7 +9,6 @@
 </template>
 
 <script>
-import { state } from '@/store/index.js'
 export default {
 	onLoad() {
 		this.timer = setTimeout(() => this.next(), 1500)
@@ -20,9 +19,8 @@ export default {
 	methods: {
 		next() {
 			clearTimeout(this.timer)
-			if (state.loggedIn) uni.reLaunch({ url: '/pages/home/home' })
-			else if (state.guideSeen) uni.reLaunch({ url: '/pages/login/login' })
-			else uni.reLaunch({ url: '/pages/guide/guide' })
+			// 演示用：临时固定进入新手引导页，演示结束后可恢复登录/首页判断
+			uni.reLaunch({ url: '/pages/guide/guide' })
 		}
 	}
 }

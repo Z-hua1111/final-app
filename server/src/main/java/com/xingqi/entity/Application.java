@@ -27,5 +27,11 @@ public class Application {
     /** 0-待审核 1-通过 2-拒绝 */
     private Integer status;
 
+    /** 审核备注 */
+    private String remark;
+
+    /** 审核时间 */
+    private LocalDateTime reviewTime;
+
     private LocalDateTime createTime;
 }
